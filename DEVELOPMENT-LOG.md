@@ -14,4 +14,11 @@
 - Added `FEATURE-STATUS.md`, `TEST-REPORT.md` and this log as persistent project records.
 
 ## Current next action
-Continue with user-led preview/device smoke testing using dummy data only. Keep real-data migration blocked until Stage 1 acceptance tests pass and the user explicitly approves.
+Continue with user-led preview/device smoke testing using dummy data only. Keep real-data migration blocked until Stage 1 acceptance tests pass and the user explicitly approves. 
+
+## 2026-12-13 — Backup status indicator
+- User approved adding a visible Last Successful Backup indicator.
+- Updated `index.html` on `v1.2-development` only: dashboard card, Settings status card, local backup-status metadata, confirmed Drive-upload timestamp, JSON-download-start timestamp and a 7-day stale-Drive-backup warning.
+- Drive backup still updates the app's single named Drive file; this change does not introduce dated Drive file retention or automatic background sync.
+- JSON timestamp is explicitly an initiated-download timestamp, not proof of file save.
+- Runtime/device verification is pending. No V1.1 or live V1.2 financial records were touched.
