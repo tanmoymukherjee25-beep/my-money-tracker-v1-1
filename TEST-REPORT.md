@@ -62,4 +62,14 @@ Audited source baseline: `3417e67c2e6372da87967144da1ed40f35f6cbdb`
 3. Use dummy records only to test add/edit/delete, dashboard totals, budgets, JSON backup, CSV export and JSON restore.
 4. Run the full Stage 1 storage/migration cases in a disposable browser profile. Do not clear V1.1 browser storage or uninstall the existing V1.1 app.
 5. Configure and test Google Drive only after OAuth configuration is confirmed.
-6. Only after tests pass, discuss production migration separately and obtain explicit approval.
+6. Only after tests pass, discuss production migration separately and obtain explicit approval. 
+
+## 2026-12-13 — Backup status indicator source update
+- Added a dashboard Backup status card and matching Settings status card.
+- Added device-local timestamp storage for confirmed successful Google Drive uploads and JSON download initiation.
+- Drive timestamp is written only after the upload API returns a successful response.
+- JSON timestamp deliberately says “download started”; browser code cannot prove that the file was actually saved to the device.
+- Added a 7-day warning threshold for the last recorded Drive backup.
+- Static source inspection only; dashboard rendering, timestamp persistence after reload, Drive success/failure handling and JSON download behavior have NOT yet been runtime-tested.
+- Timestamp metadata is local to the current browser/app storage and is not a replacement for financial-data backups or a cross-device sync mechanism.
+- No live financial data was imported, reset, restored or modified.
