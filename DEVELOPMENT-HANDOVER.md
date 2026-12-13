@@ -1,67 +1,66 @@
 # My Money Tracker V1.2 — Development Handover
 
-Last checkpoint: 2026-12-13
-Status: Recovery / audit preparation. No application code changes made in this handover.
+Last checkpoint: 2026-12-13  
+Status: Static source audit completed; runtime/device verification pending. No application source code changed.
 
-## Project identity (verified)
-- Vercel project: my-money-tracker-v1-2-preview
-- Vercel deployment state: READY
-- Preview alias supplied by user: https://my-money-tracker-v1-2-preview-git-v12-dev-682e72-lottery-genius.vercel.app/
-- GitHub source repository reported by Vercel: tanmoymukherjee25-beep/my-money-tracker-v1-1
-- Active branch reported by Vercel: v1.2-development
-- Deployed commit: 277aee599e887b431c24a59e9c5864733048e61c
-- Commit message: Refresh app shell cache for dashboard insight update
-- Commit date: 2026-12-13T07:29:21Z
-- Latest inspected commit change: sw.js cache name changed from mmt-v1-2-ui12 to mmt-v1-2-ui13.
-- Branch head matches the deployed commit at time of checkpoint.
+## Verified project and deployment
+- Vercel project: `my-money-tracker-v1-2-preview`
+- Vercel deployment: READY
+- Deployment ID: `dpl_8pyxtV6xqCGiFQqEgX3LgVstjwSK`
+- User's preview alias: `my-money-tracker-v1-2-preview-git-v12-dev-682e72-lottery-genius.vercel.app`
+- Deployed branch: `v1.2-development`
+- Deployed commit SHA: `3417e67c2e6372da87967144da1ed40f35f6cbdb`
+- Latest branch HEAD after audit records: `fbbe0983275efeffbe6b15797c3724232a6d1298`
+- Therefore, the current branch is **ahead of the last verified deployment by three documentation commits**. Vercel deployment lookup still reports deployed SHA `3417e67...`; re-check latest deployment before treating the audit docs as deployed.
+- Source repository reported by Vercel: `tanmoymukherjee25-beep/my-money-tracker-v1-1`; Vercel project/repository naming difference remains unexplained. No project settings were changed.
+- Vercel SSO protection is enabled for non-custom domains. Browser retrieval of the preview URL failed, so runtime UI was not verified.
 
-## Important repository/deployment observation
-The Vercel project is named my-money-tracker-v1-2-preview, but its Git source metadata points to repository my-money-tracker-v1-1. This may be intentional; confirm with the owner before changing any Vercel or GitHub configuration.
+## Current persistent project records
+- `V1.2-STAGE1-TEST-PLAN.md` — Stage 1 migration/storage test plan.
+- `FEATURE-STATUS.md` — source-based feature inventory; distinguishes implemented from functionally tested.
+- `TEST-REPORT.md` — audit and test results, risks, next test sequence.
+- `DEVELOPMENT-LOG.md` — chronological work log.
+- `DEVELOPMENT-HANDOVER.md` — this continuation record.
 
-## Files present at root of v1.2-development (verified)
-- V1.2-STAGE1-TEST-PLAN.md
-- index.html
-- manifest.webmanifest
-- sw.js
-- icons/ (directory)
+## Audit findings
+- Reviewed `index.html` (80,759 bytes; inline application JS approx. 48,256 characters), `sw.js`, `manifest.webmanifest`, and the complete Stage 1 test plan.
+- Source includes core income/expense/savings, category management, transaction history filters, lottery/trading records, dashboard insights, budgets, JSON backup/restore, CSV export, V1.1 migration, IndexedDB/localStorage recovery, Google Drive manual backup/restore, PWA manifest/service worker and install prompt.
+- These are **source-presence findings only**. Browser/device functionality has not yet been tested.
+- APK `/mnt/data/base-2.apk` is 127 KB and contains Android WebAPK/browser-wrapper-style resources, DEX and signature metadata. Package name, start URL, app version and signing identity were not decoded; do not treat this as a verified native V1.2 APK.
+- Financial Intelligence was not found as a separately named module; existing monthly health/spending intelligence/smart alerts exist. Need clarify whether these sections satisfy the earlier intended feature.
+- Full Stage 1 migration/storage/device test suite remains NOT RUN. Real-data migration remains blocked.
+- Stable release isolation has not been independently re-audited in this pass.
 
-## Completed / verified in this checkpoint
-- Vercel deployment lookup succeeded; deployment state is READY.
-- GitHub v1.2-development branch lookup succeeded.
-- Deployment Git metadata and branch head were cross-checked and match.
-- Latest commit metadata and diff were inspected.
-- User supplied APK at /mnt/data/base-2.apk. It was received; detailed package/content inspection has NOT yet been completed.
-- No repository, branch, source file, deployment, or Vercel setting was modified during the initial inspection.
+## Test status
+- Deployment metadata READY: PASS (metadata only).
+- Deployed SHA matched branch HEAD at deployment checkpoint: PASS for SHA `3417e67...`.
+- Stage 1 test plan read: PASS.
+- Static source inventory: PASS.
+- Browser preview visual/interaction: BLOCKED (browser retrieval tool could not access URL; SSO may be a factor).
+- IndexedDB migration/repeat launch/fallback/write-failure tests: NOT RUN.
+- JSON backup/restore and CSV download: NOT RUN.
+- Google Drive OAuth/backup/restore: NOT RUN; configuration and actual account test needed.
+- APK identity: PARTIAL.
+See `TEST-REPORT.md` and `FEATURE-STATUS.md` for details.
 
-## Not yet audited — do not assume complete
-- Full feature inventory and implementation status.
-- Detailed review of index.html and all application logic.
-- Stage 1 test plan results and any outstanding failures.
-- Functional testing of backup/restore, CSV export, budgets, transaction edit/delete, dashboard calculations, and other features.
-- Google Drive backup status.
-- Financial Intelligence feature status.
-- APK package identity, signing/build metadata, and relationship to the current web deployment.
-- Vercel deployment runtime/browser behaviour.
-- Stable V1.1 and V1.2 release references and protection boundaries.
-- Exact pending task at the point the previous chat reached its limit.
+## Next actions
+1. Ask user to open the preview alias directly on Android using **dummy data only** and report whether it loads.
+2. If it loads, verify version V1.2 and Settings > Storage status.
+3. Run dummy-data smoke tests for add/edit/delete, dashboard totals, budgets, JSON backup, CSV export and JSON restore.
+4. Run every Stage 1 storage/migration case in a disposable browser profile. Do not clear V1.1 browser storage or uninstall the existing V1.1 app.
+5. Verify Google Drive OAuth configuration and test only after user is ready.
+6. Clarify what “Financial Intelligence” means in the original plan if repository records cannot resolve it.
+7. Re-check latest Vercel deployment and branch HEAD before any code changes.
 
 ## Safety rules
-1. Do not modify stable V1.1 or stable V1.2 release versions.
-2. Work only on the confirmed development branch unless the owner explicitly approves otherwise.
-3. Before each code change, verify current branch and HEAD commit.
-4. Make small, scoped changes; test before committing.
-5. Never claim a feature is complete without inspecting implementation and/or testing it.
-6. Keep this handover updated after each verified milestone.
-7. Before switching conversations, update this file with completed work, pending work, test results, current branch, and latest commit SHA.
-8. Do not change the Vercel Git connection or project settings until the repository-name observation above is clarified.
+1. Never modify stable V1.1 or stable V1.2 releases.
+2. Work only on `v1.2-development` unless user explicitly approves otherwise.
+3. Verify branch and HEAD before every application-code change.
+4. Make small scoped changes and test before committing.
+5. Never mark a feature complete solely because source code exists.
+6. Do not run destructive reset/migration tests on real data.
+7. Do not change Vercel Git connection or project settings without explicit approval.
+8. Update all project records after significant verified milestones and before switching chats.
 
-## Immediate next actions
-1. Read V1.2-STAGE1-TEST-PLAN.md in full.
-2. Audit index.html and supporting files on v1.2-development.
-3. Inspect APK metadata and contents; compare app identity/version with source.
-4. Verify deployment URL and current deployment source details.
-5. Build a feature-by-feature status matrix with evidence.
-6. Identify the exact next task from available repository records; ask the owner only if the previous-chat pending task cannot be recovered from project records.
-
-## Resume instruction for a new ChatGPT conversation
-Continue My Money Tracker V1.2 from this handover. First re-read this file from the GitHub repository and verify the current Vercel deployment, branch, and HEAD SHA. Do not assume the checkpoint is still current. Continue the audit from the Immediate next actions. Do not modify stable releases or change project settings without explicit approval.
+## Resume instruction
+Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and `V1.2-STAGE1-TEST-PLAN.md`. Re-verify current branch HEAD and latest Vercel deployment. Continue with dummy-data Android/browser smoke testing; do not change application code until runtime observations identify a specific issue.
