@@ -142,6 +142,48 @@ header>div:last-child{flex-shrink:0}
  #recent .item>div:last-child{flex-basis:126px;min-width:126px;gap:5px}
  #recent .item>div:last-child button{min-width:44px;padding:7px 11px}
 }
+
+/* V1.2 mobile refinement pass 1 — layout and controls only */
+html{min-height:100%;-webkit-text-size-adjust:100%;scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body{min-height:100vh;min-height:100dvh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:760px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.page{min-width:0}
+.card,.stat{min-width:0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid>*{min-width:0}
+.field{min-width:0}
+.field input,.field select{min-width:0}
+#fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:end}
+#fields .field{margin:0;min-width:0}
+#fields .field.full{grid-column:1/-1}
+#entryForm>.primary{margin-top:14px}
+.modal{padding:0 0 env(safe-area-inset-bottom);align-items:flex-end}
+.sheet{width:100%;max-height:min(90vh,90dvh);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px calc(20px + env(safe-area-inset-bottom));scrollbar-gutter:stable}
+.sheet>.head{position:sticky;top:-18px;z-index:2;background:var(--card);padding:4px 0 12px}
+.sheet>.head h2{margin:0;font-size:20px}
+#settings .actions{align-items:stretch}
+#settings .actions button{flex:1 1 0;min-width:0;min-height:54px;line-height:1.35;overflow-wrap:anywhere}
+#settings input[type=file]{display:block;max-width:100%;min-height:54px;padding:10px;font-size:13px}
+#settings input[type=file]::file-selector-button{margin-right:8px;border:0;border-radius:9px;padding:8px 10px;background:var(--soft);color:var(--accent);font:inherit;font-weight:650}
+#settings .card>button:not(.primary){max-width:100%}
+#catList .item{align-items:center;gap:10px;flex-wrap:wrap}
+#catList .item>button{flex:0 0 auto}
+nav{padding:7px 4px calc(7px + env(safe-area-inset-bottom));min-height:calc(66px + env(safe-area-inset-bottom));z-index:4}
+nav button{min-width:0;min-height:52px;padding:5px 2px;line-height:1.2}
+@media(max-width:430px){
+  #fields{gap:10px}
+  .sheet{padding-left:16px;padding-right:16px}
+  #settings .actions{gap:8px}
+  #settings .actions button{font-size:13px;padding:10px 8px}
+  nav button{font-size:9px}
+  nav button svg{width:20px;height:20px}
+}
+@media(max-width:340px){
+  #fields{grid-template-columns:minmax(0,1fr)}
+  #fields .field.full{grid-column:1}
+  nav button{font-size:8px}
+}
+
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <header><div><div class="brand">My Money Tracker <small>v1.2</small></div><small>Your money. Your clarity.</small></div><div class="row"><button id="installApp" class="hidden" onclick="installApp()">Install app</button><button onclick="theme()">☼</button></div></header><main>
 <section id="home" class="page active"><div class="card hero"><small>AVAILABLE BALANCE</small><div class="balance" id="balance">₹0.00</div><div class="between row"><small>Opening balance</small><b id="openingLabel">₹0</b></div></div><div class="grid"><div class="stat"><small><span class="metric-symbol">↙</span> Income</small><strong class="positive" id="hInc">₹0</strong></div><div class="stat"><small><span class="metric-symbol">↗</span> Expenses</small><strong class="negative" id="hExp">₹0</strong></div><div class="stat"><small><span class="metric-symbol">◇</span> Savings moved</small><strong id="hSav">₹0</strong></div><div class="stat"><small><span class="metric-symbol">⌁</span> Extra net P/L</small><strong id="hExtra">₹0</strong></div></div><div class="card"><div class="between row"><h3 style="margin:0"><span class="section-symbol">◷</span> Monthly health</h3><small id="homeMonth"></small></div><div class="grid"><div class="stat"><small>Net cash flow</small><strong id="hmNet">₹0</strong></div><div class="stat"><small>Savings rate</small><strong id="hmRate">0%</strong></div><div class="stat"><small>Average daily expense</small><strong id="hmAvg">₹0</strong></div><div class="stat"><small>Top expense category</small><strong id="hmTop">—</strong></div><div class="stat"><small>Money management score</small><strong id="hmScore">—</strong></div></div><p class="notice" id="hmScoreNote">Score uses recorded cash flow, savings and budget discipline. It is an informational indicator, not a judgement.</p><p class="notice" id="homeInsight">Your monthly health indicators will appear here as you record transactions.</p></div><div class="card"><div class="between row"><h3 style="margin:0"><span class="section-symbol">⌁</span> Spending intelligence</h3><small>Month-to-date</small></div><div class="grid"><div class="stat"><small>This month</small><strong class="negative" id="spendCurrent">₹0</strong></div><div class="stat"><small>Same days last month</small><strong id="spendPrevious">₹0</strong></div><div class="stat"><small>Projected month-end</small><strong id="spendProjected">₹0</strong></div></div><p class="notice" id="spendTrend">Add expenses to unlock your spending trend.</p><h3 style="margin-top:14px">Top spending categories</h3><div id="spendCategories" class="notice">No expense data yet.</div></div><div class="card"><div class="between row"><h3 style="margin:0"><span class="section-symbol">⚑</span> Smart spending alerts</h3><small>Live insights</small></div><div id="smartAlerts" class="notice">Your alerts will appear as you record spending and set budgets.</div></div><h2>Other financial activities</h2><div class="grid"><div class="stat" onclick="extra('lottery')"><small>🎟 Lottery net</small><strong id="lHome">₹0</strong><small>View statement →</small></div><div class="stat" onclick="extra('trading')"><small>📈 Trading net</small><strong id="tHome">₹0</strong><small>View statement →</small></div></div><h2>Recent transactions</h2><div class="card" id="recent">No transactions yet.</div><div class="card actions"><button onclick="openEntryForm('income')">＋ Income</button><button onclick="openEntryForm('expense')">－ Expense</button><button onclick="openEntryForm('saving')">⇢ Savings</button></div></section>
