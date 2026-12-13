@@ -74,3 +74,14 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - The Drive backup implementation continues to update one named backup file rather than create dated versions.
 - No runtime verification has yet been completed for the new UI or timestamp persistence. No live financial data was touched.
 - Preview deployment after this checkpoint: **READY** on Vercel, deployment `dpl_BmPSUokXEwMkG5STh4xyd3W8M9SP`, branch `v1.2-development`, commit `7cd0828cbbeecd3795e91f171bcf5fb80b6109ad`. This confirms deployment completion only; browser/device behavior remains unverified.
+
+
+## 2026-12-13 — Automatic Drive sync implementation checkpoint
+- Latest source change adds opt-in automatic Google Drive sync after successful local saves, under Settings → Backup Status.
+- Home dashboard and entry form markup were verified unchanged by the source edit. No financial data or database schema was intentionally changed.
+- Sync is debounced, pending state is stored locally, and retry triggers include online, app resume and app startup with a 24-hour due check.
+- Google token remains memory-only. If unavailable/expired, the app marks pending and user must reconnect; background sync while app is closed is not guaranteed.
+- Existing single Drive backup file is updated; no dated version retention yet.
+- Static JavaScript syntax check passed. OAuth/Drive end-to-end tests remain NOT RUN; do not treat this feature as proven until the user tests it with dummy data.
+- Latest source commit: 6b6f92558002a83fe170799b9e6ea2b363a36795.
+- Continue only on v1.2-development. Do not touch actual V1.1/V1.2 financial data or promote to production without explicit approval.
