@@ -58,3 +58,15 @@ Source file: `index.html` (80,759 bytes; inline application JavaScript approxima
 - Live preview could not be opened through the available browser retrieval tool. Vercel reports deployment READY, which is not proof of runtime success.
 - Stable release isolation is not fully audited; do not modify stable branches/releases.
 - No application source changes were made during this audit.
+
+## Backup status indicator update — 2026-12-13
+| Item | Status | Notes |
+|---|---|---|
+| Dashboard backup status card | Implemented in source; runtime test pending | Displays last confirmed successful Google Drive upload and last JSON download initiation timestamp. |
+| Settings backup status | Implemented in source; runtime test pending | Mirrors the same timestamps and backup health message. |
+| Google Drive success timestamp | Implemented in source; runtime test pending | Recorded only after Drive upload API returns success. |
+| JSON export timestamp | Implemented in source; runtime test pending | Records when the browser download is initiated; it cannot prove the file was actually saved. |
+| Stale-backup warning | Implemented in source; runtime test pending | Shows warning when no Drive success is recorded or the recorded Drive backup is older than 7 days. |
+| Timestamp storage scope | Known limitation | Status metadata is stored in this browser/app's localStorage. It is not synced to another handset and is not part of the financial-data backup. A fresh handset may initially show no local timestamp until it performs a new backup. |
+
+Source change committed on `v1.2-development`; no live user data was accessed or modified by the code change. Runtime verification remains outstanding.
