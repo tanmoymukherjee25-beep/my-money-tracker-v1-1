@@ -73,3 +73,4 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - Timestamp metadata is stored in localStorage on the current browser/app environment; it is not cross-device sync and may not transfer to a replacement handset. The financial data backup remains separate.
 - The Drive backup implementation continues to update one named backup file rather than create dated versions.
 - No runtime verification has yet been completed for the new UI or timestamp persistence. No live financial data was touched.
+- Preview deployment after this checkpoint: **READY** on Vercel, deployment `dpl_BmPSUokXEwMkG5STh4xyd3W8M9SP`, branch `v1.2-development`, commit `7cd0828cbbeecd3795e91f171bcf5fb80b6109ad`. This confirms deployment completion only; browser/device behavior remains unverified.
