@@ -64,3 +64,12 @@ See `TEST-REPORT.md` and `FEATURE-STATUS.md` for details.
 
 ## Resume instruction
 Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and `V1.2-STAGE1-TEST-PLAN.md`. Re-verify current branch HEAD and latest Vercel deployment. Continue with dummy-data Android/browser smoke testing; do not change application code until runtime observations identify a specific issue.
+
+## 2026-12-13 — Backup status indicator checkpoint
+- User approved a visible Last Successful Backup indicator.
+- `index.html` updated on `v1.2-development` with a dashboard Backup status card and matching Settings status card.
+- Current implementation records Google Drive backup time only after a successful upload response, and records the time a JSON download is initiated. It does not claim the browser has verified the downloaded file was saved.
+- A 7-day warning is shown when no confirmed Drive upload timestamp is recorded on this device or the recorded timestamp is older than 7 days.
+- Timestamp metadata is stored in localStorage on the current browser/app environment; it is not cross-device sync and may not transfer to a replacement handset. The financial data backup remains separate.
+- The Drive backup implementation continues to update one named backup file rather than create dated versions.
+- No runtime verification has yet been completed for the new UI or timestamp persistence. No live financial data was touched.
