@@ -281,7 +281,7 @@ nav button{min-width:0;min-height:52px;padding:5px 2px;line-height:1.2}
 
 /* Keep large financial figures intact in the mobile Money Intelligence cards */
 @media(max-width:430px){.mi-story b{white-space:nowrap;overflow-wrap:normal;font-size:clamp(12px,3.6vw,14px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}}
-</style><script src="https://accounts.google.com/gsi/client" async defer>
+</style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
 let appLanguage=(localStorage.getItem(MMT_LANGUAGE_KEY)==='bn'?'bn':'en');
@@ -470,7 +470,7 @@ function applyLanguage(root=document.body){
  }));
 }
 const languageObserver=new MutationObserver(()=>applyLanguage());
-languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+languageObserver.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 
 </script></head><body>
 <header><div><div class="brand">My Money Tracker <small>v1.2</small></div><small>Your money. Your clarity.</small></div><div class="row"><button id="installApp" class="hidden" onclick="installApp()">Install app</button><button onclick="theme()">☼</button></div></header><main>
