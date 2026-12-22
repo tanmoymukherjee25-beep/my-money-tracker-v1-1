@@ -439,7 +439,8 @@ function translateLanguageText(value){
  const trimmed=value.trim(),exact=bnExact[trimmed];
  if(exact!==undefined)return value.slice(0,value.indexOf(trimmed))+exact+value.slice(value.indexOf(trimmed)+trimmed.length);
  let out=value;
- for(const [en,bn] of bnPhrases)out=out.split(en).join(bn);\n for(const [en,bn] of bnDashboardPhrases)out=out.split(en).join(bn);
+ for(const [en,bn] of bnPhrases)out=out.split(en).join(bn);
+ for(const [en,bn] of bnDashboardPhrases)out=out.split(en).join(bn);
  return out;
 }
 function setAppLanguage(value){
