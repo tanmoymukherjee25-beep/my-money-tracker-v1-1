@@ -1,4 +1,4 @@
-const CACHE='mmt-v1-2-ui13';
+const CACHE='mmt-v1-2-ui14';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(APP_SHELL);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('mmt-v1-2-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
