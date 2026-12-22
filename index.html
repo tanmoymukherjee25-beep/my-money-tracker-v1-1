@@ -297,7 +297,7 @@ function applyFinancialPrivacy(){const hidden=localStorage.getItem(FINANCIAL_PRI
 function toggleFinancialPrivacy(){const hidden=localStorage.getItem(FINANCIAL_PRIVACY_KEY)==='1';localStorage.setItem(FINANCIAL_PRIVACY_KEY,hidden?'0':'1');applyFinancialPrivacy()}
 function initHomeSectionStates(){let saved={};try{saved=JSON.parse(localStorage.getItem(HOME_SECTION_STORAGE_KEY)||'{}')||{}}catch(e){}document.querySelectorAll('#home details[data-home-section]').forEach(section=>{const key=section.dataset.homeSection;if(Object.prototype.hasOwnProperty.call(saved,key))section.open=!!saved[key];section.addEventListener('toggle',()=>{let state={};try{state=JSON.parse(localStorage.getItem(HOME_SECTION_STORAGE_KEY)||'{}')||{}}catch(e){}state[key]=section.open;localStorage.setItem(HOME_SECTION_STORAGE_KEY,JSON.stringify(state))})});applyFinancialPrivacy()}
 function renderCalendarSpendingPatterns(nowKey){
- const expenses=db.entries.filter(x=>x.type==='expense'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)&&Number(x.amount)>0);
+ const expenses=db.entries.filter(x=>x.type==='expense'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number(x.amount)>0);
  const daily={};expenses.forEach(x=>daily[x.date]=(daily[x.date]||0)+Number(x.amount));
  const dates=Object.keys(daily).sort(),weekNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  const weekdayData=weekNames.map((name,index)=>{const vals=dates.filter(k=>new Date(k+'T12:00:00').getDay()===index).map(k=>daily[k]);return {name,count:vals.length,total:vals.reduce((a,b)=>a+b,0),avg:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0}});
