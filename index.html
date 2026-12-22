@@ -407,6 +407,57 @@ function renderFinancialGuidance(nowDate){
  else{recovery='Your recorded core cash flow is positive by '+money(net)+' this month. A 10% reduction in categories you marked as potentially flexible could add about '+money(flexScenario)+' to that buffer in an illustrative scenario.'}
  if(!sums.flexible)recovery+=' No category is currently classified as potentially flexible, so the app will not invent a cutback target.';
  addSection('Financial recovery guidance',recovery);
+ // Phase 3: read-only, prioritised actions derived from current-month records.
+ const savingsRate=income>0?savings/income*100:0;
+ const budgetLimit=Number(db.budget)||0,budgetUsage=budgetLimit>0?total/budgetLimit*100:null;
+ let priorityTitle='Protect your financial progress',priorityReason='Your recorded core cash flow is positive. Maintain accurate records and review this plan each month.',actions=[];
+ if(net<0){
+  priorityTitle='Stabilise core cash flow';
+  priorityReason='Regular income is lower than expenses and savings by '+money(Math.abs(net))+'. Focus on this gap before increasing discretionary spending.';
+  actions.push(['Review unclassified spending',sums.review>0?money(sums.review)+' is marked Needs your review. Confirm what these expenses represent.':'No expenses are currently awaiting classification.']);
+  actions.push(['Review only potentially flexible spending',sums.flexible>0?'A 10% reduction could release about '+money(flexScenario)+' in an illustrative scenario.':'No category is marked potentially flexible; the app will not assume essential spending can be cut.']);
+  actions.push(['Check upcoming commitments','Review due dates and expected income before changing fixed commitments or making new spending decisions.']);
+ }else if(net===0){
+  priorityTitle='Create a positive monthly buffer';
+  priorityReason='Regular income is fully allocated to expenses and savings. Create breathing room without compromising essentials.';
+  actions.push(['Review flexible categories',sums.flexible>0?'A 10% reduction could release about '+money(flexScenario)+' in an illustrative scenario.':'No flexible category is identified yet; review classifications only where appropriate.']);
+  actions.push(['Resolve categories needing review',sums.review>0?money(sums.review)+' needs classification before guidance can be more reliable.':'All recorded categories have a current classification.']);
+  actions.push(['Protect essential commitments','Check upcoming bills and due dates before making changes.']);
+ }else if(budgetUsage!==null&&budgetUsage>80){
+  priorityTitle='Protect the remaining monthly budget';
+  priorityReason='Recorded expenses have used '+Math.round(budgetUsage)+'% of the overall monthly budget. Review the remaining period before committing to additional discretionary spending.';
+  actions.push(['Check remaining budget',money(Math.max(0,budgetLimit-total))+' remains against the recorded monthly limit.']);
+  actions.push(['Review flexible categories',sums.flexible>0?'Potentially flexible spending totals '+money(sums.flexible)+' this month. Review it against your priorities.':'No potentially flexible category is identified.']);
+  actions.push(['Resolve unclassified categories',sums.review>0?money(sums.review)+' is marked Needs your review.':'No unclassified spending is currently identified.']);
+ }else if(income>0&&savingsRate<10){
+  priorityTitle='Strengthen your savings buffer';
+  priorityReason='Your current savings rate is '+Math.round(savingsRate)+'%. The initial app benchmark is 10%, but essential costs and upcoming commitments should come first.';
+  actions.push(['Review a realistic savings target','Work toward a sustainable savings amount only after essential expenses and upcoming commitments are covered.']);
+  actions.push(['Review potentially flexible spending',sums.flexible>0?'Potentially flexible spending totals '+money(sums.flexible)+'. Consider whether any part can be reduced.':'No potentially flexible category is identified.']);
+  actions.push(['Classify spending needing review',sums.review>0?money(sums.review)+' needs your review.':'No unclassified spending is currently identified.']);
+ }else if(sums.review>0){
+  priorityTitle='Improve spending visibility';
+  priorityReason=money(sums.review)+' of recorded expenses is marked Needs your review. Better classification will make future guidance more reliable.';
+  actions.push(['Review unclear categories','Confirm whether each category is essential, potentially flexible, or should remain under review.']);
+  actions.push(['Keep the surplus visible','Your current core cash-flow surplus is '+money(net)+'. Do not treat Lottery or Trading results as regular income.']);
+  actions.push(['Review the plan next month','Compare actual income, expenses and savings after the month closes.']);
+ }else{
+  actions.push(['Maintain positive core cash flow','Current recorded surplus: '+money(net)+'.']);
+  actions.push(['Keep category classifications accurate','Update classifications when a category purpose changes.']);
+  actions.push(['Review monthly progress','Use completed-month data to assess whether your financial position is improving.']);
+ }
+ const plan=document.createElement('div');plan.className='impact-category financial-action-plan';
+ const planHead=document.createElement('b');planHead.textContent='Your priority action plan';plan.append(planHead);
+ const priority=document.createElement('p');priority.className='notice';priority.textContent='Priority: '+priorityTitle+'. '+priorityReason;plan.append(priority);
+ const actionList=document.createElement('ol');actionList.className='financial-action-list';
+ actions.forEach(([titleText,detailText])=>{const li=document.createElement('li'),strong=document.createElement('b'),detail=document.createElement('p');strong.textContent=titleText;detail.className='notice';detail.textContent=detailText;li.append(strong,detail);actionList.append(li)});
+ plan.append(actionList);
+ const safety=document.createElement('div');safety.className='financial-safe-spend-note';
+ const safetyTitle=document.createElement('b');safetyTitle.textContent='Safe spending guidance';
+ const safetyText=document.createElement('p');safetyText.className='notice';safetyText.textContent='A safe daily spending limit is not calculated yet. Upcoming bill amounts and due dates are not recorded, so a daily limit could be misleading. Overall available balance also includes opening balance and additional Lottery/Trading results; it is not treated as regular spendable income.';
+ safety.append(safetyTitle,safetyText);plan.append(safety);
+ const disclaimer=document.createElement('p');disclaimer.className='notice';disclaimer.textContent='Based on recorded current-month income, expenses, savings and category classifications. Scenarios are illustrative; review actual commitments before acting. No transactions or balances are changed.';plan.append(disclaimer);
+ host.append(plan);
 }
 const HOME_SECTION_STORAGE_KEY='mmt12_home_sections_v1',FINANCIAL_PRIVACY_KEY='mmt12_financial_privacy_v1';
 function applyFinancialPrivacy(){const hidden=localStorage.getItem(FINANCIAL_PRIVACY_KEY)==='1',group=$('homeFinancialSummary'),button=$('privacyToggle');if(group)group.classList.toggle('privacy-hidden',hidden);if(button){button.textContent=hidden?'◎':'◉';button.setAttribute('aria-label',hidden?'Show financial figures':'Hide financial figures');button.title=hidden?'Show financial figures':'Hide financial figures'}}
