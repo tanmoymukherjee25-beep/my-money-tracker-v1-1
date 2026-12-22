@@ -500,7 +500,12 @@ function renderMoneyIntelligence(t){
  const now=today(),month=now.slice(0,7),monthEnd=month+'-31',dayNo=Number(now.slice(8,10));
  const core=db.entries.filter(x=>['income','expense','saving'].includes(x.type)&&Number(x.amount)>0);
  const sum=(rows,type)=>rows.filter(x=>x.type===type).reduce((a,x)=>a+(Number(x.amount)||0),0);
- const historical=core.filter(x=>x.date&&x.date.slice(0,7)<month),allIncome=sum(historical,'income'),allExpense=sum(historical,'expense'),allSaving=sum(historical,'saving'),allNet=allIncome-allExpense-allSaving;
+ const historical=core.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date.slice(0,7)<month),allIncome=sum(historical,'income'),allExpense=sum(historical,'expense'),allSaving=sum(historical,'saving'),allNet=allIncome-allExpense-allSaving;
+ const historyByMonth=new Map();
+ historical.forEach(x=>{const key=x.date.slice(0,7);if(!historyByMonth.has(key))historyByMonth.set(key,{income:0,expense:0,saving:0,count:0});const row=historyByMonth.get(key);row[x.type]+=(Number(x.amount)||0);row.count++});
+ const historyMonths=[...historyByMonth.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,row])=>({...row,key,net:row.income-row.expense-row.saving}));
+ const latestHistory=historyMonths[historyMonths.length-1],priorHistory=historyMonths.length>1?historyMonths[historyMonths.length-2]:null;
+ const monthLabel=key=>new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-1,1).toLocaleDateString('en-IN',{month:'short',year:'numeric'});
  const current=core.filter(x=>x.date&&x.date.slice(0,7)===month),inc=sum(current,'income'),exp=sum(current,'expense'),sav=sum(current,'saving'),net=inc-exp-sav,rate=inc>0?sav/inc*100:0;
  const extras=(Number(t.l)||0)+(Number(t.tr)||0),funds=Math.max(0,(Number(t.bal)||0)-Math.max(0,extras));
  const pending=(db.commitments||[]).filter(x=>x.status!=='paid'&&/^\d{4}-\d{2}-\d{2}$/.test(x.dueDate));
@@ -512,7 +517,16 @@ function renderMoneyIntelligence(t){
  if(current.length){if(net<0){status='Financial Pressure';statusClass='is-pressure'}else if(net===0||inc<=0||rate<10||(Number(db.budget)>0&&exp/Number(db.budget)>0.8)){status='Needs Attention';statusClass='is-attention'}else{status='Healthy';statusClass='is-healthy'}}
  $('miStatus').textContent=status;$('miStatus').className='mi-status '+statusClass;
  $('miHeadline').textContent=status==='Financial Pressure'?'Your regular monthly cash flow is under pressure. Focus on essentials and upcoming obligations.':status==='Needs Attention'?'Your finances need a closer look. Review the priorities below before making new spending decisions.':status==='Healthy'?'Your recorded regular cash flow is positive and meeting the initial health checks. Keep protecting that progress.':'More regular financial activity is needed before a reliable health assessment is possible.';
- $('miPastValue').textContent=historical.length?money(allExpense):'—';$('miPastText').textContent=historical.length?'Completed months · '+money(allIncome)+' regular income, '+money(allExpense)+' spending and '+money(allSaving)+' saved. Recorded core net: '+money(allNet)+'.':'No previous-month history recorded yet. Your Past view will build as you record activity in completed months.';
+ $('miPastValue').textContent=historyMonths.length?money(allNet):'—';
+ if(!historyMonths.length){$('miPastText').textContent='No completed-month activity is recorded yet. Past insights will appear after a month closes and contains entries.';}
+ else{
+  let pastText=historyMonths.length+' completed month(s) with recorded activity · '+money(allIncome)+' regular income, '+money(allExpense)+' expenses and '+money(allSaving)+' saved. Combined core net: '+money(allNet)+'. Latest recorded month: '+monthLabel(latestHistory.key)+' — net '+money(latestHistory.net)+'.';
+  if(priorHistory){const prevDate=new Date(Number(priorHistory.key.slice(0,4)),Number(priorHistory.key.slice(5,7))-1,1);prevDate.setMonth(prevDate.getMonth()+1);const consecutive=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0')===latestHistory.key;
+   if(consecutive){const delta=latestHistory.net-priorHistory.net;pastText+=' Compared with '+monthLabel(priorHistory.key)+', recorded core net '+(delta>0?'improved by ':delta<0?'declined by ':'was unchanged at ')+money(Math.abs(delta))+'.';}
+   else{pastText+=' A month-to-month trend is not shown because the two latest recorded months are not consecutive.';}
+  }else{pastText+=' A trend needs at least two consecutive completed months with recorded activity.';}
+  $('miPastText').textContent=pastText;
+ }
  $('miPresentValue').textContent=money(t.bal);$('miPresentText').textContent='Overall available balance. This month: '+money(inc)+' income, '+money(exp)+' expenses and '+money(sav)+' savings. Additional Lottery/Trading net P/L: '+money(extras)+'.';
  $('miFutureValue').textContent=money(futureTotal);$('miFutureText').textContent=futureTotal===0?'No unpaid future-month commitments recorded.':gap>0?'Recorded future commitments exceed funds after this month by '+money(gap)+'.':'Recorded future commitments are covered by the current funds estimate, before unrecorded bills or future income.';
  const insights=[];const add=(kind,title,body)=>insights.push({kind,title,body});
