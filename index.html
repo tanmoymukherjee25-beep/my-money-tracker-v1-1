@@ -313,7 +313,7 @@ function renderFinancialGuidance(nowDate){
  ];
  const groups={};
  expenses.forEach(x=>{const name=String(x.category||'Uncategorised').trim()||'Uncategorised',key=name.toLowerCase();if(!groups[key])groups[key]={name,total:0,count:0,days:new Set()};groups[key].total+=Number(x.amount)||0;groups[key].count++;groups[key].days.add(x.date)});
- const rows=Object.values(groups).map(g=>{const normal=g.name.toLowerCase();const rule=rules.find(r=>r.keys.some(k=>normal===k||normal.includes(k)));return {...g,type:rule?rule.type:'review'}}).sort((a,b)=>b.total-a.total);
+ const rows=Object.values(groups).map(g=>{const normal=g.name.toLowerCase();const rule=rules.find(r=>r.keys.some(k=>k==='emi'?/\\bemi\\b/.test(normal):k==='rent'?/\\brent\\b/.test(normal):(normal===k||normal.includes(k))));return {...g,type:rule?rule.type:'review'}}).sort((a,b)=>b.total-a.total);
  const total=expenses.reduce((a,x)=>a+(Number(x.amount)||0),0);
  const sums={essential:0,flexible:0,review:0};rows.forEach(r=>sums[r.type]+=r.total);
  const frequent=rows.filter(r=>r.days.size>=5).sort((a,b)=>b.days.size-a.days.size||b.total-a.total);
