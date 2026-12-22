@@ -525,7 +525,7 @@ function renderCommitments(){
  const monthTotal=monthPending.reduce((a,x)=>a+(Number(x.amount)||0),0);
  const overdue=pending.filter(x=>x.dueDate<todayDate);
  const overdueTotal=overdue.reduce((a,x)=>a+(Number(x.amount)||0),0);
- const futurePending=pending.filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x.dueDate)&&x.dueDate>monthEnd);
+ const futurePending=pending.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.dueDate)&&x.dueDate>monthEnd);
  const futureTotal=futurePending.reduce((a,x)=>a+(Number(x.amount)||0),0);
  summary.innerHTML='';
  [['Due this month',monthTotal],['Overdue',overdueTotal]].forEach(([label,value])=>{const box=document.createElement('div');box.className='commitment-kpi';const small=document.createElement('small'),strong=document.createElement('b');small.textContent=label;strong.textContent=money(value);box.append(small,strong);summary.append(box)});
