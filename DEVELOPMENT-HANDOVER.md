@@ -106,3 +106,15 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - Latest Vercel preview deployment: **READY**, deployment `dpl_AE3WjNPG1peVXBMowdpFKTsDyH7q`, branch `v1.2-development`, commit `72f6323`. Preview alias remains `https://my-money-tracker-v1-2-preview-git-v12-dev-682e72-lottery-genius.vercel.app`.
 - JavaScript syntax compilation passed after the translation expansion. Deployment READY is not equivalent to user acceptance or an Android APK update.
 - User runtime checks still required: change English → বাংলা → English; navigate through all tabs; close/reopen and confirm the choice persists; verify Bengali Money Intelligence dynamic insights and commitment explanations; compare Safe-to-spend core funds and future funding gap with the Money Intelligence figures. Existing APK has not been rebuilt; it may continue showing the cached previous version until its shell refreshes or a new package is delivered.
+
+
+### 2026-12-23 — Critical language-loader startup fix
+- User reported startup screen: `applyLanguage is not defined`; app displayed the safe-open error. The message explicitly indicated existing browser data had not been cleared.
+- Root cause: the English/Bengali language code had been placed inside the Google Identity script element (`<script src=...>`), so the browser ignored that inline code. The app's later startup/render path called `applyLanguage()`, which therefore did not exist.
+- Fixed `index.html` by closing the external Google Identity script before opening a separate inline script for language support.
+- Fixed a related head-timing issue: the language MutationObserver now observes `document.documentElement`, which exists when the head script runs, instead of observing `document.body` before the body is parsed.
+- Bumped service-worker cache from `mmt-v1-2-ui14` to `mmt-v1-2-ui15` so devices can replace the broken cached app shell.
+- Fix commits: `d168841866a586851b2d1b781a1ba34cc565804d` (index) and `123357789b6f76df72eac53694435ad00ab1e76d` (service worker).
+- Vercel deployment `dpl_GswjrZKSYs5PJ9g6AfTQfHs7DCyG` was observed in BUILDING state at last check; wait for READY before asking user to retest. No APK rebuild has been performed.
+- Safety: do not clear browser/app storage or uninstall the APK. User must verify financial records remain present after the fixed preview loads.
+- Retest after deployment READY: cold reload Chrome preview; confirm app opens and data remains; switch English/Bengali both ways; navigate tabs; close/reopen and confirm language persists. Then assess installed APK separately.
