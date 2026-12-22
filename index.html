@@ -307,7 +307,7 @@ function renderCalendarSpendingPatterns(nowKey){
  rows.forEach(x=>{if(!x.count)return;const line=document.createElement('div');line.className='calendar-pattern-row';const left=document.createElement('span');left.className='calendar-pattern-label';left.textContent=label(x);const metrics=document.createElement('span');metrics.className='calendar-pattern-metrics';const total=document.createElement('span');total.textContent='Total '+money(x.total);const avg=document.createElement('span');avg.textContent='Average '+money(x.avg);metrics.append(total,avg);line.append(left,metrics);host.append(line)});
  };
  fill('weekdayPattern',weekdayData,x=>x.name+' · '+x.count+' recorded days');
- fill('datePattern',dateData,x=>'Day '+x.day+' · '+x.count+' recorded occurrences');
+ fill('datePattern',dateData,x=>'Day '+x.day+' · '+x.count+' recorded '+(x.count===1?'occurrence':'occurrences'));
  const current=daily[nowKey]||0;if(!current)return [];
  const currentDate=new Date(nowKey+'T12:00:00'),weekday=currentDate.getDay(),dayNo=currentDate.getDate();
  const priorWeek=dates.filter(k=>k<nowKey&&new Date(k+'T12:00:00').getDay()===weekday).map(k=>daily[k]);
