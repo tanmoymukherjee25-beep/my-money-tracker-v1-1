@@ -98,3 +98,11 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - Preview deployment status and Android/Chrome runtime behaviour still require verification. APK has not been rebuilt as part of this source change. Do not claim Bengali coverage or funding figures are fully accepted until user tests both languages and compares the Safe-to-spend/Future Readiness values on Chrome Preview and APK.
 - Preserve all existing financial data, backups and sync behaviour. Do not modify V1.1 or production.
 - Next: confirm the Vercel preview deployment for this commit; then ask the user to test English ↔ বাংলা on Settings, dashboard, Money Intelligence, commitments, forms, history and Analysis, and verify the revised funding gap. Rebuild/repackage APK only after preview acceptance and the appropriate APK build workflow is confirmed.
+
+
+### 2026-12-23 — Translation coverage expansion and preview build
+- Expanded Bengali translation coverage across the dashboard, Money Intelligence overview, financial health, spending intelligence, alerts, Analysis, Lottery/Trading summaries, settings and core entry labels.
+- Latest application source commit: `72f63233271e39f5fc272bbf0fee1dc67f7dc63f`.
+- Latest Vercel preview deployment: **READY**, deployment `dpl_AE3WjNPG1peVXBMowdpFKTsDyH7q`, branch `v1.2-development`, commit `72f6323`. Preview alias remains `https://my-money-tracker-v1-2-preview-git-v12-dev-682e72-lottery-genius.vercel.app`.
+- JavaScript syntax compilation passed after the translation expansion. Deployment READY is not equivalent to user acceptance or an Android APK update.
+- User runtime checks still required: change English → বাংলা → English; navigate through all tabs; close/reopen and confirm the choice persists; verify Bengali Money Intelligence dynamic insights and commitment explanations; compare Safe-to-spend core funds and future funding gap with the Money Intelligence figures. Existing APK has not been rebuilt; it may continue showing the cached previous version until its shell refreshes or a new package is delivered.
