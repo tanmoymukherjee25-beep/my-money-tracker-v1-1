@@ -409,7 +409,7 @@ function applyLanguage(root=document.body){
  if(!root)return;
  document.documentElement.lang=appLanguage==='bn'?'bn':'en';
  const selector=$('appLanguage');if(selector&&selector.value!==appLanguage)selector.value=appLanguage;
- const skipSelector='.sensitive-value,#historyList,#recent,#lotteryList,#tradingList,#commitmentList,#catList,#spendCategories,#catsAnalysis,#dailyAnalysis,#monthlyAnalysis,#budgetCategoryList,#openingHistory,input,textarea';
+ const skipSelector='#historyList,#recent,#lotteryList,#tradingList,#catList,#spendCategories,#catsAnalysis,#dailyAnalysis,#monthlyAnalysis,#budgetCategoryList,#openingHistory,input,textarea';
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  let node;
  while((node=walker.nextNode())){
