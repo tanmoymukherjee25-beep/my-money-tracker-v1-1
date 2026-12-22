@@ -497,7 +497,7 @@ function renderMoneyIntelligence(t){
  const now=today(),month=now.slice(0,7),monthEnd=month+'-31',dayNo=Number(now.slice(8,10));
  const core=db.entries.filter(x=>['income','expense','saving'].includes(x.type)&&Number(x.amount)>0);
  const sum=(rows,type)=>rows.filter(x=>x.type===type).reduce((a,x)=>a+(Number(x.amount)||0),0);
- const allIncome=sum(core,'income'),allExpense=sum(core,'expense'),allSaving=sum(core,'saving'),allNet=allIncome-allExpense-allSaving;
+ const historical=core.filter(x=>x.date&&x.date.slice(0,7)<month),allIncome=sum(historical,'income'),allExpense=sum(historical,'expense'),allSaving=sum(historical,'saving'),allNet=allIncome-allExpense-allSaving;
  const current=core.filter(x=>x.date&&x.date.slice(0,7)===month),inc=sum(current,'income'),exp=sum(current,'expense'),sav=sum(current,'saving'),net=inc-exp-sav,rate=inc>0?sav/inc*100:0;
  const extras=(Number(t.l)||0)+(Number(t.tr)||0),funds=Math.max(0,(Number(t.bal)||0)-Math.max(0,extras));
  const pending=(db.commitments||[]).filter(x=>x.status!=='paid'&&/^\d{4}-\d{2}-\d{2}$/.test(x.dueDate));
@@ -510,7 +510,7 @@ function renderMoneyIntelligence(t){
  $('miStatus').textContent=status;$('miStatus').className='mi-status '+statusClass;
  $('miHeadline').textContent=status==='Financial Pressure'?'Your regular monthly cash flow is under pressure. Focus on essentials and upcoming obligations.':status==='Needs Attention'?'Your finances need a closer look. Review the priorities below before making new spending decisions.':status==='Healthy'?'Your recorded regular cash flow is positive and meeting the initial health checks. Keep protecting that progress.':'More regular financial activity is needed before a reliable health assessment is possible.';
  $('miPastValue').textContent=money(allExpense);$('miPastText').textContent='Total recorded spending · '+money(allSaving)+' saved against '+money(allIncome)+' regular income. Overall recorded core net: '+money(allNet)+'.';
- $('miPresentValue').textContent=money(t.bal);$('miPresentText').textContent='Overall available balance. This month: '+money(inc)+' income, '+money(exp)+' expenses and '+money(sav)+' savings.';
+ $('miPresentValue').textContent=money(t.bal);$('miPresentText').textContent='Overall available balance. This month: '+money(inc)+' income, '+money(exp)+' expenses and '+money(sav)+' savings. Additional Lottery/Trading net P/L: '+money(extras)+'.';
  $('miFutureValue').textContent=money(futureTotal);$('miFutureText').textContent=futureTotal===0?'No unpaid future-month commitments recorded.':gap>0?'Recorded future commitments exceed funds after this month by '+money(gap)+'.':'Recorded future commitments are covered by the current funds estimate, before unrecorded bills or future income.';
  const insights=[];const add=(kind,title,body)=>insights.push({kind,title,body});
  if(status==='Financial Pressure')add('negative','Regular cash flow is negative','This month, expenses and savings exceed regular income by '+money(Math.abs(net))+'. Lottery and Trading are not used to offset this core result.');
