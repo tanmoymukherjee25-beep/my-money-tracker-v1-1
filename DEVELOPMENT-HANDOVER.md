@@ -85,3 +85,16 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - Static JavaScript syntax check passed. OAuth/Drive end-to-end tests remain NOT RUN; do not treat this feature as proven until the user tests it with dummy data.
 - Latest source commit: 6b6f92558002a83fe170799b9e6ea2b363a36795.
 - Continue only on v1.2-development. Do not touch actual V1.1/V1.2 financial data or promote to production without explicit approval.
+
+
+## 2026-12-23 — Core funding consistency and English/Bengali language checkpoint
+- User approved the next V1.2 development scope: correct the funding-gap inconsistency and add an app-wide, changeable English/Bengali language option.
+- Application changes were made only on `v1.2-development`; stable V1.1 and production were not touched.
+- Corrected Safe-to-spend funding calculations to reverse the full Lottery + Trading net result when isolating core funds. Losses are added back for the core-funds view; gains are excluded. Future funding gap now uses the un-clamped funds-after-current-month-commitments figure, matching Money Intelligence. The safe-to-spend amount itself remains floored at zero.
+- Added a Language selector in Settings with English as the default and বাংলা as the second option. Selection is saved separately in localStorage under `mmt12_language`, so financial database records/schema are not modified. Language changes apply immediately and include a DOM observer for dynamically rendered content; Bengali translations cover Settings, core navigation/forms, commitments and Money Intelligence insights/calculation explanations.
+- Bumped V1.2 service-worker cache from `mmt-v1-2-ui13` to `mmt-v1-2-ui14` to prompt the updated app shell to refresh.
+- Source JavaScript syntax compilation passed. Static source checks confirm the language selector, persisted preference, mutation observer and corrected funding formulas are present.
+- Latest source commit: `bd1eec87ecf5ee33b321cab06e98195036e2cc58`.
+- Preview deployment status and Android/Chrome runtime behaviour still require verification. APK has not been rebuilt as part of this source change. Do not claim Bengali coverage or funding figures are fully accepted until user tests both languages and compares the Safe-to-spend/Future Readiness values on Chrome Preview and APK.
+- Preserve all existing financial data, backups and sync behaviour. Do not modify V1.1 or production.
+- Next: confirm the Vercel preview deployment for this commit; then ask the user to test English ↔ বাংলা on Settings, dashboard, Money Intelligence, commitments, forms, history and Analysis, and verify the revised funding gap. Rebuild/repackage APK only after preview acceptance and the appropriate APK build workflow is confirmed.
