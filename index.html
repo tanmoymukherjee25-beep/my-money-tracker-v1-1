@@ -921,6 +921,7 @@ bnPhrases.push(...Object.entries({
 }).sort((a,b)=>b[0].length-a[0].length));
 bnExact['Recurring expense intelligence']='নিয়মিত খরচের বিশ্লেষণ';
 bnExact['Possible monthly spending patterns will appear as your records build.']='রেকর্ড বাড়লে সম্ভাব্য নিয়মিত খরচের ধরন এখানে দেখা যাবে।';
+bnExact['Patterns are based only on recorded expenses. They are suggestions to review, not confirmed bills or guaranteed savings.']='এই বিশ্লেষণ শুধু আপনার রেকর্ড করা খরচের ভিত্তিতে তৈরি। এগুলি যাচাই করার মতো সম্ভাব্য ধরন, নিশ্চিত বিল বা নিশ্চিত সাশ্রয় নয়।';
 const languageNodeOriginals=new WeakMap(),languageAttrOriginals=new WeakMap();
 /* Translate complete dynamic Money Intelligence sentences before applying legacy phrase substitutions.
    Amounts are captured as-is so privacy masking and financial formatting remain untouched. */
@@ -1055,7 +1056,7 @@ function renderRecurringExpenseIntelligence(nowDate){
   const vals=[...g.months.values()];
   if(vals.length<2)return false;
   const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
-  return Math.max(...vals)-Math.min(...vals)<=Math.max(avg*.75,500);
+  return Math.max(...vals)-Math.min(...vals)<=Math.max(avg*.30,300);
  }).map(g=>{
   const vals=[...g.months.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
   const total=vals.reduce((a,x)=>a+x[1],0),avg=total/vals.length;
