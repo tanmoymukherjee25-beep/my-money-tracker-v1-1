@@ -920,10 +920,25 @@ bnPhrases.push(...Object.entries({
  'Review the largest expense categories and upcoming obligations before taking on new discretionary spending.':'নতুন অপ্রয়োজনীয় খরচ করার আগে কোন খাতে বেশি খরচ হচ্ছে এবং সামনে কী কী বিল দিতে হবে, তা দেখে নিন।'
 }).sort((a,b)=>b[0].length-a[0].length));
 const languageNodeOriginals=new WeakMap(),languageAttrOriginals=new WeakMap();
+/* Translate complete dynamic Money Intelligence sentences before applying legacy phrase substitutions.
+   Amounts are captured as-is so privacy masking and financial formatting remain untouched. */
+const bnDynamicMoneyPatterns=[
+ [/^Your spending and savings are (.+) more than your regular income this month\\. Check essential costs and upcoming bills\\.$/,m=>`এই মাসে আপনার খরচ ও সঞ্চয়ের পরিমাণ নিয়মিত আয়ের চেয়ে ${m[1]} বেশি। জরুরি খরচ ও সামনে যে বিলগুলো দিতে হবে, সেগুলো দেখে নিন।`],
+ [/^This month, your expenses and savings are (.+) more than your regular income\\. Lottery and Trading are shown separately\\.$/,m=>`এই মাসে আপনার খরচ ও সঞ্চয়ের পরিমাণ নিয়মিত আয়ের চেয়ে ${m[1]} বেশি। লটারি ও ট্রেডিংয়ের হিসাব আলাদা করে দেখানো হয়েছে।`],
+ [/^This month, expenses and savings exceed regular income by (.+)\\. Lottery and Trading are not used to offset this core result\\.$/,m=>`এই মাসে খরচ ও সঞ্চয়ের মোট পরিমাণ নিয়মিত আয়ের চেয়ে ${m[1]} বেশি। মূল আর্থিক অবস্থার এই হিসাবের সঙ্গে লটারি ও ট্রেডিংয়ের লাভ-ক্ষতি যোগ করা হয়নি।`],
+ [/^After this month’s unpaid commitments, recorded future commitments have an estimated funding gap of (.+)\\. No future income is assumed\\.$/,m=>`এই মাসের বকেয়া দায় মেটানোর পর ভবিষ্যতের রেকর্ড করা বিল মেটাতে আনুমানিক ${m[1]} টাকার ঘাটতি থাকতে পারে। ভবিষ্যতের আয় এখানে ধরা হয়নি।`],
+ [/^After setting aside this month’s unpaid bills, you may be short by (.+) for future bills\\. This estimate does not include future income\\.$/,m=>`এই মাসের বকেয়া বিলের টাকা আলাদা রাখার পর ভবিষ্যতের বিল মেটাতে আরও ${m[1]} লাগতে পারে। এই হিসাবের মধ্যে ভবিষ্যতের আয় ধরা হয়নি।`],
+ [/^Your recorded expenses and savings exceed regular income by (.+)\\. Review essential spending and upcoming commitments\\.$/,m=>`আপনার রেকর্ড করা খরচ ও সঞ্চয় নিয়মিত আয়ের চেয়ে ${m[1]} বেশি। জরুরি খরচ ও সামনে যে বিলগুলো দিতে হবে, সেগুলো দেখে নিন।`],
+ [/^Your regular monthly cash flow is under pressure\\. Focus on essentials and upcoming obligations\\.$/,()=>`আপনার নিয়মিত মাসিক আয়-ব্যয়ের হিসাবে চাপ রয়েছে। জরুরি খরচ ও সামনে যে বিলগুলো দিতে হবে, সেগুলোকে আগে গুরুত্ব দিন।`],
+ [/^Your finances need a closer look\\. Review the priorities below before making new spending decisions\\.$/,()=>`আপনার আর্থিক হিসাব আরেকবার ভালো করে দেখা দরকার। নতুন খরচের সিদ্ধান্ত নেওয়ার আগে নিচের বিষয়গুলো দেখে নিন।`],
+ [/^Your recorded regular cash flow is positive and meeting the initial health checks\\. Keep protecting that progress\\.$/,()=>`আপনার রেকর্ড করা নিয়মিত আয়-ব্যয়ের হিসাব ইতিবাচক। এই ভালো অবস্থা ধরে রাখার চেষ্টা করুন।`],
+ [/^More regular financial activity is needed before a reliable health assessment is possible\\.$/,()=>`আপনার আর্থিক অবস্থা ঠিকভাবে বুঝতে নিয়মিত আয়, খরচ ও সঞ্চয়ের আরও কিছু রেকর্ড প্রয়োজন।`]
+];
 function translateLanguageText(value){
  if(appLanguage!=='bn')return value;
  const trimmed=value.trim(),exact=bnExact[trimmed];
  if(exact!==undefined)return value.slice(0,value.indexOf(trimmed))+exact+value.slice(value.indexOf(trimmed)+trimmed.length);
+ for(const [pattern,render] of bnDynamicMoneyPatterns){const match=trimmed.match(pattern);if(match){const start=value.indexOf(trimmed);return value.slice(0,start)+render(match)+value.slice(start+trimmed.length)}}
  let out=value;
  for(const [en,bn] of bnPhrases)out=out.split(en).join(bn);
  for(const [en,bn] of bnDashboardPhrases)out=out.split(en).join(bn);
