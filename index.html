@@ -627,6 +627,36 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
  color:#e2fff1;
 }
 
+
+/* Safe to Spend expanded layout refinement — responsive presentation only */
+#safeToSpendSection{display:block!important;width:100%;min-width:0}
+#safeToSpendSection>.safe-to-spend-heading{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%}
+#safeToSpendSection .safe-heading-copy{min-width:0}
+#safeToSpendSection .safe-collapsed-value{white-space:nowrap;font-variant-numeric:tabular-nums}
+#safeToSpendSection .safe-to-spend-badge{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;font-size:19px}
+#safeToSpendSection>.safe-to-spend-expanded{display:block!important;width:100%;min-width:0;margin-top:14px}
+#safeToSpendSection .safe-to-spend-preview{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;min-width:0;margin:0;padding:0;border:0}
+#safeToSpendSection .safe-to-spend-main,#safeToSpendSection .safe-to-spend-daily{min-width:0;width:100%;padding:13px 14px;border-radius:15px}
+#safeToSpendSection .safe-to-spend-main small,#safeToSpendSection .safe-to-spend-daily small{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#safeToSpendSection .safe-to-spend-main strong{font-size:22px}
+#safeToSpendSection .safe-to-spend-daily strong{font-size:19px}
+#safeToSpendSection .safe-to-spend-details{width:100%;min-width:0;margin-top:14px;padding-top:12px}
+#safeToSpendSection .safe-to-spend-details>summary{width:100%;min-height:40px;font-size:13px}
+#safeToSpendSection #safeToSpendSummary{display:block;width:100%;min-width:0;padding-top:12px}
+#safeToSpendSection #safeToSpendSummary>.notice{width:100%;max-width:none;margin:0 0 14px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+#safeToSpendSection #safeToSpendSummary .commitment-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;min-width:0}
+#safeToSpendSection #safeToSpendSummary .commitment-kpi{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;width:100%;min-width:0;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff08}
+#safeToSpendSection #safeToSpendSummary .commitment-kpi small{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#safeToSpendSection #safeToSpendSummary .commitment-kpi>b{font-size:20px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#safeToSpendSection #safeToSpendSummary>h3{width:100%;margin:20px 0 10px!important;font-size:18px;line-height:1.35}
+#safeToSpendSection #safeToSpendSummary>.commitment-kpi{min-height:0;margin:0 0 12px}
+#safeToSpendSection #safeToSpendSummary>.commitment-kpi .notice{margin:5px 0 0;font-size:13px;line-height:1.6}
+#safeToSpendSection #safeToSpendSummary>.item{width:100%;min-width:0;display:flex;justify-content:space-between;gap:12px;padding:12px 2px}
+#safeToSpendSection #safeToSpendSummary>.item>*{min-width:0;overflow-wrap:anywhere}
+#safeToSpendSection #safeToSpendSummary>.item>*:last-child{text-align:right;white-space:nowrap}
+#safeToSpendSection #safeToSpendSummary>p.notice:last-child{width:100%;margin:14px 0 2px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:360px){#safeToSpendSection .safe-to-spend-preview,#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:minmax(0,1fr)}}
+
 </style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
