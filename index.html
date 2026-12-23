@@ -1326,7 +1326,7 @@ function renderFutureSpendingProjection(nowDate){
  const host=$('miFutureProjection');if(!host)return;host.replaceChildren();
  const bn=appLanguage==='bn';
  const now=today(),todayDate=new Date(now+'T12:00:00');
- const validDate=v=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v||''));
+ const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''));
  const entries=(db.entries||[]).filter(x=>validDate(x.date)&&Number(x.amount)>0&&['income','expense'].includes(x.type));
  const monthRows=new Map();
  for(let offset=3;offset>=1;offset--){
