@@ -1084,7 +1084,7 @@ function renderFinancialGuidance(nowDate){
      const name=document.createElement('span');name.className='mi-change-name';name.textContent=x.name;
      const direction=document.createElement('small');direction.className='mi-change-direction';direction.textContent=x.previous===0?'New spending':(isIncrease?'Increased':'Reduced');
      const amount=document.createElement('b');amount.className='mi-change-amount sensitive-value';amount.textContent=(isIncrease?'+':'−')+money(Math.abs(x.change));
-     const detail=document.createElement('small');detail.className='mi-change-detail';detail.textContent='Current '+money(x.current)+' · Previous '+money(x.previous)+(x.pct!==null?' · '+Math.round(Math.abs(x.pct))+'%':'');
+     const detail=document.createElement('small');detail.className='mi-change-detail';const currentValue=document.createElement('span');currentValue.className='sensitive-value';currentValue.textContent=money(x.current);const previousValue=document.createElement('span');previousValue.className='sensitive-value';previousValue.textContent=money(x.previous);detail.append(document.createTextNode('Current '),currentValue,document.createTextNode(' · Previous '),previousValue);if(x.pct!==null)detail.append(document.createTextNode(' · '+Math.round(Math.abs(x.pct))+'%'));
      row.append(name,direction,amount,detail);group.append(row);
     });
     miChangeHost.append(group);
