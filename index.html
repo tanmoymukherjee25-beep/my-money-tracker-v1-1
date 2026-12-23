@@ -1054,6 +1054,33 @@ function renderFinancialGuidance(nowDate){
  const top=rows[0],topShare=total?top.total/total*100:0;
  const addSection=(title,body)=>{const box=document.createElement('div');box.className='impact-category';const h=document.createElement('b');h.textContent=title;const p=document.createElement('p');p.className='notice';p.textContent=body;box.append(h,p);host.append(box)};
  addSection('Spending behaviour',top.name+' is your largest recorded category at '+money(top.total)+' ('+Math.round(topShare)+'% of this month’s expenses). '+(frequent.length?frequent.slice(0,3).map(r=>r.name+' appeared on '+r.days.size+' spending days').join('; ')+'.':'No category has appeared on 5 or more separate spending days yet.')+' Frequency is a pattern signal, not proof that spending is unnecessary.');
+ // Compare like-for-like month-to-date category spending, avoiding a full-month vs partial-month comparison.
+ const priorMonthDate=new Date(nowDate.getFullYear(),nowDate.getMonth()-1,1);
+ const priorMonthKey=priorMonthDate.getFullYear()+'-'+String(priorMonthDate.getMonth()+1).padStart(2,'0');
+ const priorCutDay=Math.min(nowDate.getDate(),new Date(priorMonthDate.getFullYear(),priorMonthDate.getMonth()+1,0).getDate());
+ const priorCutKey=priorMonthKey+'-'+String(priorCutDay).padStart(2,'0');
+ const priorMonthExpenses=db.entries.filter(x=>x.type==='expense'&&x.date&&x.date.slice(0,7)===priorMonthKey&&x.date<=priorCutKey&&(Number(x.amount)||0)>0);
+ const priorCategoryTotals={};
+ priorMonthExpenses.forEach(x=>{const name=String(x.category||'Uncategorised').trim()||'Uncategorised',key=name.toLowerCase();priorCategoryTotals[key]=(priorCategoryTotals[key]||{name,total:0});priorCategoryTotals[key].total+=Number(x.amount)||0});
+ const currentCategoryTotals={};
+ expenses.forEach(x=>{const name=String(x.category||'Uncategorised').trim()||'Uncategorised',key=name.toLowerCase();currentCategoryTotals[key]=(currentCategoryTotals[key]||{name,total:0});currentCategoryTotals[key].total+=Number(x.amount)||0});
+ const categoryChanges=[...new Set([...Object.keys(priorCategoryTotals),...Object.keys(currentCategoryTotals)])].map(key=>({name:(currentCategoryTotals[key]||priorCategoryTotals[key]).name,current:currentCategoryTotals[key]?.total||0,previous:priorCategoryTotals[key]?.total||0})).map(x=>({...x,change:x.current-x.previous,pct:x.previous>0?(x.current-x.previous)/x.previous*100:null}));
+ const changeBox=document.createElement('div');changeBox.className='impact-category';
+ const changeTitle=document.createElement('b');changeTitle.textContent='What changed vs last month';changeBox.append(changeTitle);
+ const changeNote=document.createElement('p');changeNote.className='notice';
+ if(!priorMonthExpenses.length){
+  changeNote.textContent='A like-for-like comparison will appear when expenses are available for the same period last month.';
+ }else{
+  const significant=categoryChanges.filter(x=>Math.abs(x.change)>=100&&(x.previous===0||Math.abs(x.change)/x.previous>=0.15));
+  const increases=significant.filter(x=>x.change>0).sort((a,b)=>b.change-a.change).slice(0,3);
+  const decreases=significant.filter(x=>x.change<0).sort((a,b)=>a.change-b.change).slice(0,3);
+  const describe=x=>x.name+': '+(x.change>0?'up ':'down ')+money(Math.abs(x.change))+(x.previous>0?' ('+Math.round(Math.abs(x.pct))+'%)':' (no spend recorded last month)');
+  const parts=[];
+  if(increases.length)parts.push('Largest increases: '+increases.map(describe).join('; ')+'.');
+  if(decreases.length)parts.push('Largest reductions: '+decreases.map(describe).join('; ')+'.');
+  changeNote.textContent=parts.length?parts.join(' '):'No material category-level change detected (minimum ₹100 and 15% versus the comparable period).';
+ }
+ changeBox.append(changeNote);host.append(changeBox);
  const classification=document.createElement('div');classification.className='impact-category';
  const title=document.createElement('b');title.textContent='Essential vs potentially flexible';classification.append(title);
  const grid=document.createElement('div');grid.className='impact-metrics';
