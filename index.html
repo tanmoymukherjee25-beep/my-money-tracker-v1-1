@@ -1069,6 +1069,31 @@ function renderFinancialGuidance(nowDate){
  if(miChangeHost){
   miChangeHost.innerHTML='';
   const periodNote=document.createElement('p');periodNote.className='notice';periodNote.textContent='Month-to-date comparison against the same calendar days last month. Only category changes of at least ₹100 and 15% are highlighted.';miChangeHost.append(periodNote);
+  const currentMonthDate=new Date(nowDate.getFullYear(),nowDate.getMonth(),1);
+  const currentMonthKey=currentMonthDate.getFullYear()+'-'+String(currentMonthDate.getMonth()+1).padStart(2,'0');
+  const currentCutDay=nowDate.getDate();
+  const currentCutKey=currentMonthKey+'-'+String(currentCutDay).padStart(2,'0');
+  const currentMonthExpenses=db.entries.filter(x=>x.type==='expense'&&x.date&&x.date.slice(0,7)===currentMonthKey&&x.date<=currentCutKey&&(Number(x.amount)||0)>0);
+  const currentMonthTotal=currentMonthExpenses.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const previousMonthTotal=priorMonthExpenses.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const overview=document.createElement('div');overview.className='impact-category';
+  const overviewTitle=document.createElement('b');overviewTitle.textContent='Overall spending comparison';overview.append(overviewTitle);
+  const overviewGrid=document.createElement('div');overviewGrid.className='impact-metrics';
+  const addOverviewMetric=(label,value,isMoney=true)=>{const cell=document.createElement('div');cell.className='impact-metric';const caption=document.createElement('small'),amount=document.createElement('b');caption.textContent=label;amount.textContent=value;if(isMoney)amount.classList.add('sensitive-value');cell.append(caption,amount);overviewGrid.append(cell)};
+  addOverviewMetric('This month so far',money(currentMonthTotal));
+  if(priorMonthExpenses.length){
+   const totalChange=currentMonthTotal-previousMonthTotal;
+   const totalChangePct=previousMonthTotal>0?Math.round(totalChange/previousMonthTotal*100):null;
+   addOverviewMetric('Same period last month',money(previousMonthTotal));
+   addOverviewMetric('Change', (totalChange>0?'+':totalChange<0?'−':'')+money(Math.abs(totalChange)));
+   if(totalChangePct!==null)addOverviewMetric('Change in spending',Math.abs(totalChangePct)+'% '+(totalChange>0?'higher':totalChange<0?'lower':'unchanged'),false);
+   else addOverviewMetric('Change in spending',currentMonthTotal>0?'New spending this month':'No change',false);
+  }else{
+   addOverviewMetric('Same period last month','Not enough prior-period data',false);
+  }
+  overview.append(overviewGrid);
+  const overviewNote=document.createElement('p');overviewNote.className='notice';overviewNote.textContent='Compares expenses from day 1 through day '+currentCutDay+' of this month with the same calendar-day range last month. Future-dated entries are excluded.';overview.append(overviewNote);
+  miChangeHost.append(overview);
   if(!priorMonthExpenses.length){
    const empty=document.createElement('p');empty.className='notice';empty.textContent='A like-for-like comparison will appear when expenses are available for the same period last month.';miChangeHost.append(empty);
   }else{
