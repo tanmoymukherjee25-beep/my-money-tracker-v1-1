@@ -657,6 +657,9 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 #safeToSpendSection #safeToSpendSummary>p.notice:last-child{width:100%;margin:14px 0 2px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:360px){#safeToSpendSection .safe-to-spend-preview,#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:minmax(0,1fr)}}
 
+
+/* Safe-to-Spend disclosure control: keep the rotated plus/X inside a circular button. */
+#safeToSpendSection .safe-to-spend-details .impact-chevron{border-radius:50%;}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
