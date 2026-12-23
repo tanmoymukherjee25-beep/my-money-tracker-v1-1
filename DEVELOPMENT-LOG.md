@@ -34,3 +34,15 @@ Continue with user-led preview/device smoke testing using dummy data only. Keep 
 - This is app-active sync, not guaranteed background sync while the PWA is closed. The current Drive upload updates the latest named backup file; dated snapshot retention is not implemented.
 - JavaScript syntax compilation passed. Source-level checks confirmed Home and entry form markup were unchanged. Google OAuth/Drive runtime tests are still required with dummy data.
 - Changes are limited to v1.2-development; no live financial records, stable V1.1, or production deployment were changed.
+
+
+## 2026-12-23 — Safe to Spend consolidation (dashboard)
+- User supplied current Android screenshots and explicitly directed implementation rather than further discussion.
+- Updated `renderCommitments()` on `v1.2-home-stage-a` only. The Safe to Spend preview remains the single display of the actual available-after-current-month-commitments amount and daily guide.
+- Removed the repeated Overall Available Balance KPI from the expanded breakdown. The breakdown now shows Core funds before Lottery & Trading, Lottery & Trading net gain/loss, unpaid commitments this month, and current-month funding shortfall.
+- Merged the future funding gap into the Future Financial Readiness card; removed the separate duplicate gap card. Retained monthly grouped upcoming commitments.
+- Shortened the explanatory and planning notes for mobile readability. No formulas, database schema, stored records, backup logic or V1.1 files were changed.
+- Added compact inline gap styling and bumped service-worker cache from `mmt-v1-2-ui16` to `mmt-v1-2-ui17`.
+- JavaScript syntax compilation: PASS (both inline scripts compiled). Static presence checks: PASS.
+- Git commits: index consolidation `4286ae1`, explanatory copy `c9749ad`, service worker `83d5951`.
+- Runtime/device verification and deployment READY status remain pending. Do not claim the screenshots are resolved until the user verifies the updated preview.
