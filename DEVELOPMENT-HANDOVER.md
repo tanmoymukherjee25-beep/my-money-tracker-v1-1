@@ -118,3 +118,13 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - Vercel deployment `dpl_GswjrZKSYs5PJ9g6AfTQfHs7DCyG` was observed in BUILDING state at last check; wait for READY before asking user to retest. No APK rebuild has been performed.
 - Safety: do not clear browser/app storage or uninstall the APK. User must verify financial records remain present after the fixed preview loads.
 - Retest after deployment READY: cold reload Chrome preview; confirm app opens and data remains; switch English/Bengali both ways; navigate tabs; close/reopen and confirm language persists. Then assess installed APK separately.
+
+
+## 2026-12-23 — Safe to Spend consolidation checkpoint
+- Active work branch: `v1.2-home-stage-a` (the branch used by the current Safe to Spend preview in this conversation). Stable V1.1 was not touched.
+- Latest application source commit: `c9749ad31688db951640c20e282070c2e3762219`; latest service-worker commit: `83d5951335cb589ddec97bf5843de4f82554af54`.
+- Safe to Spend expanded breakdown no longer repeats Overall Available Balance, which is already shown in the dashboard hero and the Safe to Spend amount. It now shows core funds before Lottery/Trading, Lottery/Trading net impact, unpaid current-month commitments and current-month funding shortfall.
+- Future Financial Readiness now contains both recorded future commitments and the estimated funding gap in one card. The separate funding-gap card has been removed. Monthly commitment grouping remains.
+- Long explanatory copy shortened. Calculation formulas and data structures were not changed. Service-worker cache bumped to `mmt-v1-2-ui17`.
+- Static JavaScript compilation passed for both inline scripts. This is not a substitute for Android runtime testing.
+- Next: confirm the Vercel deployment built from branch `v1.2-home-stage-a` and latest commit; then user checks the preview with existing data. Do not clear storage, restore backups, or test destructive actions. If accepted, freeze this dashboard section and move to the next agreed feature instead of reopening the same design.
