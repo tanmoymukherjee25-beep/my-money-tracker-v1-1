@@ -658,6 +658,11 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 @media(max-width:360px){#safeToSpendSection .safe-to-spend-preview,#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:minmax(0,1fr)}}
 
 
+
+#safeToSpendSection .readiness-gap-inline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#safeToSpendSection .readiness-gap-inline small{font-size:13px;line-height:1.4}
+#safeToSpendSection .readiness-gap-inline b{font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
+
 /* Safe-to-Spend disclosure control: keep the rotated plus/X inside a circular button. */
 #safeToSpendSection .safe-to-spend-details .impact-chevron{border-radius:50%;}
 
@@ -1300,19 +1305,21 @@ function renderCommitments(){
  }
  const futureGap=Math.max(0,futureTotal-fundsAfterMonth),futureCovered=futureTotal===0||fundsAfterMonth>=futureTotal;
  safe.innerHTML='';
- const note=document.createElement('p');note.className='notice';note.textContent='Safe to spend starts from your Overall Available Balance, including recorded Lottery and Trading net results, then reserves unpaid commitments due by this month-end. Future-month commitments are shown separately and are not deducted from today’s balance or daily guide. Recorded expenses are already reflected in the balance; marking a commitment paid does not deduct it again.';safe.append(note);
+ const note=document.createElement('p');note.className='notice';note.textContent='Your available balance already includes recorded expenses and Lottery/Trading results. This section reserves unpaid commitments due this month; future-month commitments are planning items only. Marking a commitment paid will not deduct it again.';safe.append(note);
  const grid=document.createElement('div');grid.className='commitment-summary';
- [['Overall available balance',actualAvailable],['Core funds before Lottery & Trading',rawCoreFunds],['Unpaid commitments this month',monthTotal],['Current-month funding shortfall',currentShortfall]].forEach(([label,value])=>{const box=document.createElement('div');box.className='commitment-kpi';const small=document.createElement('small'),strong=document.createElement('b');small.textContent=label;strong.textContent=money(value);box.append(small,strong);grid.append(box)});safe.append(grid);
+ const extraLabel=extraNet>0?'Lottery & Trading net gain':extraNet<0?'Lottery & Trading net loss':'Lottery & Trading net impact';
+ [['Core funds before Lottery & Trading',rawCoreFunds],[extraLabel,extraNet],['Unpaid commitments this month',monthTotal],['Current-month funding shortfall',currentShortfall]].forEach(([label,value])=>{const box=document.createElement('div');box.className='commitment-kpi';const small=document.createElement('small'),strong=document.createElement('b');small.textContent=label;strong.textContent=(label===extraLabel&&value>0?'+': '')+money(value);box.append(small,strong);grid.append(box)});safe.append(grid);
  const futureHeading=document.createElement('h3');futureHeading.style.margin='18px 0 8px';futureHeading.textContent='Future financial readiness';safe.append(futureHeading);
  const readiness=document.createElement('div');readiness.className='commitment-kpi future-readiness-card '+(futureCovered?'is-covered':'is-short');
  const readinessLabel=document.createElement('small'),readinessValue=document.createElement('b'),readinessNote=document.createElement('p');readinessNote.className='notice';
  readinessLabel.textContent='Recorded commitments after this month';
  readinessValue.textContent=money(futureTotal);
  if(futureTotal===0){readinessNote.textContent='No unpaid future-month commitments are currently recorded.'}
- else if(futureCovered){readinessValue.className='positive';readinessNote.textContent='Today’s available funds after this month’s commitments can cover the future commitments recorded so far, if fully reserved. Future income and unrecorded bills are not included.'}
- else{readinessValue.className='warning';readinessNote.textContent='Today’s available funds after this month’s commitments do not cover all recorded future commitments. Additional funds or future income will be needed. This is a planning warning, not a deduction from your current balance.'}
- readiness.append(readinessLabel,readinessValue,readinessNote);safe.append(readiness);
- if(futureTotal>0&&!futureCovered){const gapCard=document.createElement('div');gapCard.className='commitment-kpi readiness-gap';const gapLabel=document.createElement('small'),gapValue=document.createElement('b'),gapNote=document.createElement('p');gapLabel.textContent='Estimated future funding gap';gapValue.textContent=money(futureGap);gapNote.className='notice';gapNote.textContent='The additional amount needed to cover recorded future commitments, assuming no future income.';gapCard.append(gapLabel,gapValue,gapNote);safe.append(gapCard)}
+ else if(futureCovered){readinessValue.className='positive';readinessNote.textContent='Covered by today’s funds after this month’s commitments, assuming no new expenses. Future income and unrecorded bills are excluded.'}
+ else{readinessValue.className='warning';readinessNote.textContent='Today’s funds after this month’s commitments are not enough to cover all recorded future commitments. Future income or additional funds will be needed.'}
+ readiness.append(readinessLabel,readinessValue,readinessNote);
+ if(futureTotal>0){const gapRow=document.createElement('div');gapRow.className='readiness-gap-inline';const gapLabel=document.createElement('small'),gapValue=document.createElement('b');gapLabel.textContent=futureCovered?'Funding gap':'Estimated future funding gap';gapValue.textContent=money(futureGap);if(futureCovered)gapValue.className='positive';else gapValue.className='warning';gapRow.append(gapLabel,gapValue);readiness.append(gapRow)}
+ safe.append(readiness);
  const monthHeading=document.createElement('h3');monthHeading.style.margin='16px 0 8px';monthHeading.textContent='Upcoming commitments by month';safe.append(monthHeading);
  if(!futurePending.length){const empty=document.createElement('p');empty.className='notice';empty.textContent='No future-month commitments recorded.';safe.append(empty)}
  else{
