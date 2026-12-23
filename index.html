@@ -1086,8 +1086,8 @@ function renderFinancialGuidance(nowDate){
    const totalChange=currentMonthTotal-previousMonthTotal;
    const totalChangePct=previousMonthTotal>0?Math.round(totalChange/previousMonthTotal*100):null;
    addOverviewMetric('Same period last month',money(previousMonthTotal));
-   addOverviewMetric('Change', (totalChange>0?'+':totalChange<0?'−':'')+money(Math.abs(totalChange)));
-   if(totalChangePct!==null)addOverviewMetric('Change in spending',Math.abs(totalChangePct)+'% '+(totalChange>0?'higher':totalChange<0?'lower':'unchanged'),false);
+   addOverviewMetric('Total change', (totalChange>0?'+':totalChange<0?'−':'')+money(Math.abs(totalChange)));
+   if(totalChangePct!==null)addOverviewMetric('Change in spending',(totalChangePct>0?'+':totalChangePct<0?'−':'')+Math.abs(totalChangePct)+'%',false);
    else addOverviewMetric('Change in spending',currentMonthTotal>0?'New spending this month':'No change',false);
   }else{
    addOverviewMetric('Same period last month','Not enough prior-period data',false);
