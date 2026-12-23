@@ -128,3 +128,18 @@ Read this file, `FEATURE-STATUS.md`, `TEST-REPORT.md`, `DEVELOPMENT-LOG.md` and 
 - Long explanatory copy shortened. Calculation formulas and data structures were not changed. Service-worker cache bumped to `mmt-v1-2-ui17`.
 - Static JavaScript compilation passed for both inline scripts. This is not a substitute for Android runtime testing.
 - Next: confirm the Vercel deployment built from branch `v1.2-home-stage-a` and latest commit; then user checks the preview with existing data. Do not clear storage, restore backups, or test destructive actions. If accepted, freeze this dashboard section and move to the next agreed feature instead of reopening the same design.
+
+## 2026-12-23 — Financial Recovery & Improvement checkpoint
+- Reviewed the user's Chrome Preview screenshots after Phase 2. The recurring-pattern message is expected with the currently visible history: the detector requires similar category/remark spending in at least two separate months within the last four months. The dashboard also correctly avoids inventing a month-to-month comparison when comparable prior-month records are unavailable.
+- Added a dedicated **Financial Recovery & Improvement** section inside Home → Money Intelligence, directly after Recurring Expense Intelligence. No new intelligence was placed elsewhere.
+- The new section uses current-month regular income, expenses, savings, largest recorded expense category, and recorded commitment shortfalls to produce practical next steps:
+  - When recorded cash flow is negative, it shows the amount needed to reach break-even and a four-week planning split.
+  - When cash flow is positive, it encourages protecting the remaining amount and, where appropriate, gradually building savings toward the app's initial 10% reference.
+  - When current or future commitments are underfunded, it highlights the recorded gap and reminds the user to verify due dates and payment status.
+- English and Bengali copy is generated in simple running language. The guidance labels estimates clearly and does not classify the largest category as unnecessary spending.
+- No transaction, balance, commitment, calculation formula, storage schema, backup/sync logic, V1.1 release, or production/APK build was changed.
+- Application source commit: `f89cb0d684d222f46a5760b78a1464bef1e0adf8`.
+- Both inline JavaScript blocks passed syntax compilation.
+- Vercel preview deployment: **READY**, deployment `dpl_7Gvo9R3FLWy8D63XwXomqxsAi45K`, branch `v1.2-home-stage-a`, commit `f89cb0d`.
+- Runtime acceptance is still pending: user should open the updated Chrome Preview and inspect the new Financial Recovery & Improvement section in both English and বাংলা. Do not rebuild or replace the APK until preview acceptance.
+- Next: verify the new section with the user's existing data, check that all amounts reconcile with Money Intelligence and Future Readiness, then decide the next intelligence phase.
