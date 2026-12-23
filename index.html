@@ -910,6 +910,15 @@ bnPhrases.push(...Object.entries({
  'Future commitments are not fully funded':'ভবিষ্যতের সব বিল মেটানোর মতো টাকা এখনও নেই',
  'Monthly budget limit reached':'মাসিক বাজেটের পুরোটা খরচ হয়ে গেছে'
 }).sort((a,b)=>b[0].length-a[0].length));
+/* Plain-running Bengali for the current Money Intelligence priority messages. */
+bnPhrases.push(...Object.entries({
+ 'After setting aside this month’s unpaid bills, you may be short by ':'এই মাসের বকেয়া বিলের টাকা আলাদা রাখার পর ভবিষ্যতের বিল মেটাতে আরও ',
+ ' for future bills. This estimate does not include future income.':' লাগতে পারে। এই হিসাবের মধ্যে ভবিষ্যতের আয় ধরা হয়নি।',
+ 'This month, your expenses and savings are ':'এই মাসে আপনার খরচ ও সঞ্চয়ের মোট পরিমাণ নিয়মিত আয়ের চেয়ে ',
+ ' more than your regular income. Lottery and Trading are shown separately.':' বেশি। লটারি ও ট্রেডিংয়ের হিসাব আলাদা করে দেখানো হয়েছে।',
+ 'Review upcoming due dates and plan how the gap could be funded. Treat this as a planning estimate, not money already deducted.':'কোন বিল কবে দিতে হবে দেখে নিন এবং ঘাটতির টাকা কীভাবে জোগাড় করবেন, তা আগে থেকে ঠিক করুন। এটি শুধু পরিকল্পনার হিসাব; আপনার ব্যালেন্স থেকে এই টাকা কাটা হয়নি।',
+ 'Review the largest expense categories and upcoming obligations before taking on new discretionary spending.':'নতুন অপ্রয়োজনীয় খরচ করার আগে কোন খাতে বেশি খরচ হচ্ছে এবং সামনে কী কী বিল দিতে হবে, তা দেখে নিন।'
+}).sort((a,b)=>b[0].length-a[0].length));
 const languageNodeOriginals=new WeakMap(),languageAttrOriginals=new WeakMap();
 function translateLanguageText(value){
  if(appLanguage!=='bn')return value;
