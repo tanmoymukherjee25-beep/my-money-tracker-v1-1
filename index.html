@@ -1467,7 +1467,8 @@ function renderMoneyStories(){
 }
 function renderHomeRecentTransactions(){
  const host=$('recent');if(!host)return;
- const recent=[...db.entries].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.historySerial||0)-Number(a.historySerial||0)).slice(0,5);
+ const visibleLimit=window.matchMedia('(max-height: 820px)').matches?3:5;
+ const recent=[...db.entries].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.historySerial||0)-Number(a.historySerial||0)).slice(0,visibleLimit);
  host.replaceChildren();$('recentCount').textContent=recent.length?('Showing '+recent.length+' of '+db.entries.length+' records'):'';
  if(!recent.length){host.textContent='No transactions yet.';return}
  recent.forEach(x=>host.append(homeRecentRow(x)));
