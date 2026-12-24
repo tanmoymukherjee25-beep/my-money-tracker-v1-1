@@ -73,3 +73,16 @@ Audited source baseline: `3417e67c2e6372da87967144da1ed40f35f6cbdb`
 - Static source inspection only; dashboard rendering, timestamp persistence after reload, Drive success/failure handling and JSON download behavior have NOT yet been runtime-tested.
 - Timestamp metadata is local to the current browser/app storage and is not a replacement for financial-data backups or a cross-device sync mechanism.
 - No live financial data was imported, reset, restored or modified.
+
+
+## 2026-12-25 — Money Unmasked Home experience checkpoint
+- Implemented on `v1.2-home-stage-a` only. Stable V1.1 main and other stable releases were not changed.
+- Removed the Recent Transactions block from Home. The full History page, its filters, records and menu navigation remain intact.
+- Relocated the existing Money Stories carousel into the freed Home position and renamed the experience **Money Unmasked**, with the approved discovery-focused tagline. Existing data-driven story-generation rules and all story categories remain in place; no additional cards were fabricated.
+- Added four optional reactions to each discovery: “I never noticed this”, “That’s absolutely true”, “I want to improve this”, and “Show me how”. Reactions are stored locally on the current browser/app installation under `mmt12_money_unmasked_reactions_v1`; they are not uploaded or synced and do not yet drive automated model training.
+- Removed the three-day rotating story-voice copy so the same discovery wording does not change merely because the calendar advances. Story amounts and evidence remain generated from recorded transactions.
+- Verification: both inline JavaScript blocks passed syntax compilation; static checks confirm one Money Unmasked section, no Home Recent Transactions section, no Recent Transactions renderer/call, and the reaction storage key/options. This is source verification only; visual, interaction, local-storage persistence and real-device tests remain pending.
+- Vercel preview deployment: READY, deployment `dpl_14Y7Gg2aPnLvAPy92T96AajKXncR`, commit `9ec1c8af5f17e66dce2bbd6af25f079b4e3010af`.
+- Both approved preview aliases now point to this same deployment: `my-money-tracker-v1-2-preview-git-v12-dev-682e72-lottery-genius.vercel.app` and `my-money-tracker-v1-2-preview-git-v12-hom-4d5170-lottery-genius.vercel.app`.
+- No financial records, data schema, calculations, backups, Drive sync, Lottery/Trading logic or APK were intentionally changed.
+- Next: user opens the updated preview on Android, confirms existing data and all ten currently available story cards, tests each reaction and reload persistence, and checks Home/History navigation. Do not rebuild or replace APK until preview acceptance.
