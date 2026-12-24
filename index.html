@@ -1978,6 +1978,8 @@ function renderMoneyIntelligence(t){
  }
  applyLanguage(host);
 }let activeHomeBreakdown=null;
+let activeExtraActivity=null;
+let extraActivityPeriod='monthly';
 function openHomeBreakdown(type){
  activeHomeBreakdown=activeHomeBreakdown===type?null:type;
  renderHomeBreakdown();
@@ -2025,7 +2027,50 @@ function renderHomeBreakdown(){
    meta.append(detail,share);row.append(meta);
    const track=document.createElement('div');track.className='home-breakdown-track';const fill=document.createElement('span');fill.style.width=(denominator?Math.min(100,Math.abs(item.amount)/denominator*100):0)+'%';
    if(type==='expense')fill.style.background='var(--red)';else if(type==='saving')fill.style.background='var(--green)';else if(type==='extra')fill.style.background=item.amount>=0?'var(--green)':'var(--red)';
-   track.append(fill);row.append(track);panel.append(row);
+   track.append(fill);row.append(track);
+   if(type==='extra'&&(item.name==='Lottery net'||item.name==='Trading net')){
+    const action=document.createElement('button');action.type='button';action.className='home-breakdown-detail';action.style.cssText='display:block;width:100%;text-align:left;margin-top:10px;padding:9px 0;color:var(--blue);font-weight:700;background:transparent;border:0;cursor:pointer';
+    action.textContent=(activeExtraActivity=== (item.name==='Lottery net'?'lottery':'trading')?'Hide activity details':'View activity details')+'  ↓';
+    action.onclick=()=>{activeExtraActivity=activeExtraActivity===(item.name==='Lottery net'?'lottery':'trading')?null:(item.name==='Lottery net'?'lottery':'trading');renderHomeBreakdown()};
+    row.append(action);
+    const activityType=item.name==='Lottery net'?'lottery':'trading';
+    if(activeExtraActivity===activityType){
+     const detailBox=document.createElement('div');detailBox.className='home-breakdown-activity';
+     detailBox.style.cssText='margin-top:10px;padding:13px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--card) 82%,var(--blue) 5%)';
+     const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;margin-bottom:12px';
+     ['monthly','all'].forEach(period=>{
+      const btn=document.createElement('button');btn.type='button';btn.textContent=period==='monthly'?'Monthly':'All-time';btn.setAttribute('aria-pressed',String(extraActivityPeriod===period));
+      btn.style.cssText='padding:7px 13px;border-radius:20px;border:1px solid var(--line);font-weight:700;background:'+(extraActivityPeriod===period?'var(--blue)':'transparent')+';color:'+(extraActivityPeriod===period?'white':'var(--text)')+';cursor:pointer';
+      btn.onclick=()=>{extraActivityPeriod=period;renderHomeBreakdown()};controls.append(btn);
+     });
+     detailBox.append(controls);
+     const selectedMonth=$('homeHealthPeriod')?.value;
+     const monthKey=selectedMonth&&selectedMonth!=='all'?selectedMonth:today().slice(0,7);
+     const inPeriod=date=>!!date&&(extraActivityPeriod==='all'||String(date).slice(0,7)===monthKey);
+     const metrics=[];
+     if(activityType==='lottery'){
+      const tickets=(db.lottery||[]).filter(x=>inPeriod(x.date));
+      const purchaseDays=new Set(tickets.map(x=>String(x.date).slice(0,10)));
+      const winningDays=new Set(tickets.filter(x=>x.result==='Won').map(x=>String(x.date).slice(0,10)));
+      metrics.push(['Days tickets purchased',purchaseDays.size],['Winning days',winningDays.size]);
+     }else{
+      const trades=db.trades||[];
+      const entryDate=x=>String(x.entry||'').slice(0,10);
+      const exitDate=x=>String(x.exit||'').slice(0,10);
+      const tradedDays=new Set(trades.filter(x=>inPeriod(entryDate(x))).map(x=>entryDate(x)));
+      const dailyNet=new Map();
+      trades.filter(x=>x.closed&&inPeriod(exitDate(x))).forEach(x=>{const d=exitDate(x);dailyNet.set(d,(dailyNet.get(d)||0)+(Number(x.gross)||0)-(Number(x.charges)||0))});
+      let profitDays=0,lossDays=0,breakEvenDays=0;
+      dailyNet.forEach(v=>{if(v>0)profitDays++;else if(v<0)lossDays++;else breakEvenDays++});
+      metrics.push(['Days traded',tradedDays.size],['Net profit days',profitDays],['Net loss days',lossDays],['Break-even days',breakEvenDays]);
+     }
+     metrics.forEach(([label,value])=>{const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=String(value);line.append(l,v);detailBox.append(line)});
+     const periodNote=document.createElement('small');periodNote.className='notice';periodNote.style.display='block';periodNote.style.marginTop='9px';
+     periodNote.textContent=extraActivityPeriod==='all'?'Based on all recorded activity.':('Based on '+monthKey+'.');
+     detailBox.append(periodNote);row.append(detailBox);
+    }
+   }
+   panel.append(row);
   });
  }
  const totalRow=document.createElement('div');totalRow.className='home-breakdown-total';
