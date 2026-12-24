@@ -1279,7 +1279,12 @@ function renderMoneyStories(){
   add(el);
  }
  // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
- trendStory('Cigarettes','🚬',/cigarette|smok|tobacco|সিগারেট|ধূমপান/i,'health','Every purchase adds up','Less spent on cigarettes. If that reflects fewer cigarettes too, it is a positive step for your health.');
+ const cigaretteRe=/cigarette|smok|tobacco|সিগারেট|ধূমপান/i;
+ const cigaretteRecords=categoryRecords(current30,cigaretteRe),cigaretteAmount=sum(cigaretteRecords);
+ if(cigaretteRecords.length){
+  const monthlyCigarette=cigaretteAmount,annualCigarette=monthlyCigarette*12,tenYearCigarette=annualCigarette*10;
+  add({category:'Cigarettes',emoji:'🚬',tone:'health',headline:fmt(monthlyCigarette),title:'Your wallet is getting smoked too 😅',copy:'Cutting down can leave more money in your pocket—and move your health in a better direction. Even one less can be a start.',foot:'At this pace · 30 days: '+fmt(monthlyCigarette)+' · 1 year: '+fmt(annualCigarette)+' · 10 years: '+fmt(tenYearCigarette),graph:chart(weeklyCategory(cigaretteRe))});
+ }
  // Tea / coffee is useful only when there is enough activity to tell a story.
  const teaRe=/tea|coffee|চা|কফি/i;
  if(categoryRecords(current30,teaRe).length>=2||categoryRecords(previous30,teaRe).length>=2)trendStory('Tea & coffee','☕',teaRe,'warm','Small sips, steady spending','A little awareness of daily cups can make room in both your budget and bedtime.');
