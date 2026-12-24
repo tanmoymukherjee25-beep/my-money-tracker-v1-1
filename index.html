@@ -1322,6 +1322,91 @@ function renderMoneyStories(){
  // Also surface other categories only when the same category shows a clear positive or negative movement.
  const requested=[['Household','🛒',/household|grocery|groceries|মুদিখানা/i,'home'],['Shopping','🛍️',/shopping|clothing|apparel|কাপড়/i,'shopping']];
  requested.forEach(([name,emoji,re,tone])=>{if(categoryRecords(current30,re).length>=2||categoryRecords(previous30,re).length>=2)trendStory(name,emoji,re,tone,name+' spending is adding up','Your recorded spending is lower. Keep what works, without cutting what you need.')});
+ // Dynamic Money Storytelling: stable for three days, then a fresh category-specific voice.
+ // Only headline language changes; all amounts, metrics, graphs and calculations remain data-driven.
+ const storyVoices={
+  'Money health':[
+   ['Your money needs breathing room','Your expenses use {expense}% of income while savings account for {savings}%. Your wallet is doing overtime—let’s give it a little backup.'],
+   ['The budget called. It wants a word.','{expense}% of income is going to expenses and {savings}% to savings. A small course-correction now can protect your financial cushion.'],
+   ['A little less pressure, a lot more peace','Expenses take {expense}% of income; savings take {savings}%. The goal is to make your money work with you, not chase after it.'],
+   ['Your money story has a plot twist','{expense}% goes to expenses and {savings}% to savings. Give the next chapter a little more breathing room.']
+  ],
+  'Cigarettes':[
+   ['Your wallet is getting smoked too 😅','₹ spent here could have stayed in your pocket. Cutting down can help your finances—and your health. Even one less is a start.'],
+   ['That habit has expensive taste 😂','The cigarettes disappear quickly; the bill sticks around. Fewer can mean more money kept and a healthier direction.'],
+   ['A little smoke, a surprisingly big bill','Your 30-day pace adds up over time. Imagine giving that money—and your health—a break.'],
+   ['Your savings are asking for fresh air 🌿','Every reduction can leave a little more cash untouched and support a healthier choice. Small steps count.']
+  ],
+  'Tea & coffee':[
+   ['Your daily cup has a monthly subscription 😄','Those little pick-me-ups are adding up. Keep the cups you love; just make the spending a conscious choice.'],
+   ['Small sips, sneaky sums ☕','One cup feels tiny. A month of them has a louder voice.'],
+   ['The coffee is hot; so is the spending','A little awareness around the daily cups could leave more room for other plans.'],
+   ['Your wallet could use a caffeine break','No need to give up the ritual—just notice what the ritual costs.']
+  ],
+  'Food choices':[
+   ['Your taste buds have a budget battle 🍔','Convenience is taking the bigger share. A few more planned meals could help balance the plate and the spend.'],
+   ['The menu looks delicious. The bill has opinions.','A little planning can make room for treats without letting them take over.'],
+   ['Your food choices are telling a story','Keep the joy in eating out, but give everyday nourishment a fair share too.'],
+   ['Treat yourself—just don’t let every meal be a treat','A better balance can be kinder to both your wallet and your routine.']
+  ],
+  'Fuel':[
+   ['Your vehicle drinks. Your wallet pays. ⛽','A little trip planning and combining errands may help reduce the fuel bill.'],
+   ['That tank has expensive hobbies 😅','Every avoidable trip is another chance to keep a little money in your pocket.'],
+   ['Fuel costs are along for every ride','Plan the route, combine stops and let fewer unnecessary kilometres do the talking.'],
+   ['Your wallet would love a shorter commute','Small route and trip choices can make a difference over time.']
+  ],
+  'Car rental':[
+   ['The car is rented. The bill is very much yours. 🚗','Make every rental day count. Group trips and compare the full cost before booking again.'],
+   ['Four wheels, several ways to spend','Rental, fuel and tolls can add up fast. A little trip planning can make each journey work harder.'],
+   ['Your travel plans have a passenger: the rental bill','Keep the freedom of the road; keep an eye on the total cost too.'],
+   ['The keys are temporary. The expense is real.','Track the full trip cost so the memories—not surprise bills—last.']
+  ],
+  'Lottery':[
+   ['Hope is exciting. The maths is less romantic. 🎟️','Keep lottery spending within a limit you can comfortably afford to lose. Past draws cannot predict future results.'],
+   ['Luck has no monthly salary','Treat tickets as entertainment, not a money plan. Never chase a loss.'],
+   ['A ticket buys a chance, not a promise','Enjoy only within a firm limit—and let each draw stand on its own.'],
+   ['Your budget deserves better odds: certainty','Protect essentials and savings first. No past result makes a future win more likely.']
+  ],
+  'Trading':[
+   ['The market tests patience before the portfolio','A repeatable process matters more than one exciting trade. Keep risk and charges in view.'],
+   ['Discipline: the least flashy edge 📈','Let your rules do the talking. Avoid revenge trades and never risk money you cannot afford to lose.'],
+   ['A green day is not a strategy','Judge the process across many trades, after charges—not one result.'],
+   ['The chart moves fast. Your rules should stay steady.','Protect capital, respect your stop and give impulsive trades no seat at the table.']
+  ],
+  'Unusual spending':[
+   ['Well, that one made an entrance 👀','This entry is much larger than your usual pattern in this category. Worth checking that it was expected.'],
+   ['Your spending just broke its own record','A one-off can be perfectly reasonable. Just make sure it was intentional.'],
+   ['That purchase is louder than the usual ones','Pause and check whether it belongs in the plan—or needs a note for later.'],
+   ['A plot twist in your expense history','No judgement: just a useful nudge to review this unusually large entry.']
+  ],
+  'Household':[
+   ['The home runs on a thousand little things 🏠','A quick look at repeat purchases may reveal easy ways to plan ahead.'],
+   ['Keeping the house running is a team sport','A little list-making can reduce last-minute spending without cutting essentials.'],
+   ['The household has many tiny CEOs','Track the regulars; small planned purchases are easier to manage than surprise runs.'],
+   ['Home sweet home. Bills included.','Notice the repeat costs and plan for them before they arrive.']
+  ],
+  'Shopping':[
+   ['The cart was persuasive, wasn’t it? 🛍️','A short pause before checkout can help separate a real need from a passing want.'],
+   ['Your wishlist has excellent sales skills','Give non-urgent buys a day to cool off. If you still want it, decide with a clear head.'],
+   ['Add to cart is not a financial plan 😄','A little waiting can protect money for the things that matter more.'],
+   ['The parcel arrives. The budget remembers.','Keep the purchases you value; make the impulse ones earn their place.']
+  ]
+ };
+ const dayNumber=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ const storyCycle=Math.floor(dayNumber/3);
+ const hashText=str=>{let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return Math.abs(h)};
+ stories.forEach(story=>{
+  const voices=storyVoices[story.category];
+  if(!voices||!voices.length)return;
+  const voice=voices[(storyCycle+hashText(story.category))%voices.length];
+  story.title=voice[0];
+  story.copy=voice[1];
+  if(story.category==='Money health'){
+   const expense=story.metrics&&story.metrics[0]?story.metrics[0][1]:'—';
+   const savings=story.metrics&&story.metrics[1]?story.metrics[1][1]:'—';
+   story.copy=story.copy.replace('{expense}',expense).replace('{savings}',savings);
+  }
+ });
  if(!stories.length){track.innerHTML='<div class="money-story-empty">Your stories will appear as your records reveal useful patterns.</div>';dots.replaceChildren();count.textContent='No stories yet';return}
  track.replaceChildren();dots.replaceChildren();
  const toneClasses=['health','pressure','food','travel','rental','lottery','trading','alert','home','shopping','warm'];
