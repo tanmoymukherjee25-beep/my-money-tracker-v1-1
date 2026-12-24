@@ -857,6 +857,43 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 .money-story-card.tone-home .money-story-amount{color:#c2baff}
 .money-story-card.tone-insight .money-story-amount{color:#a9c5ff}
 @media(max-width:380px){.money-story-card{height:244px;min-height:244px;padding:16px}.money-story-amount{font-size:27px}.money-story-title{font-size:17px}}
+
+/* Money Stories refinement: consistent card geometry, compact storytelling, category-led colour and real-data mini charts */
+.money-stories-track{align-items:stretch;gap:0;scroll-snap-type:x mandatory}
+.money-story-card{height:auto;min-height:248px;max-height:none;padding:16px 17px 14px;gap:0;display:flex;flex-direction:column;justify-content:flex-start;border-radius:22px;scroll-snap-align:start}
+.money-story-top{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.money-story-emoji{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.11);font-size:23px}
+.money-story-label{font-size:10px;font-weight:850;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.money-story-amount{font-size:clamp(23px,6vw,29px);font-weight:900;line-height:1.08;letter-spacing:-.045em;margin:0 0 9px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.money-story-title{font-size:17px;font-weight:850;line-height:1.18;letter-spacing:-.025em;margin:0 0 8px}
+.money-story-copy{font-size:12px;line-height:1.38;margin:0;color:rgba(255,255,255,.78);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.money-story-foot{font-size:10px;line-height:1.3;margin-top:auto;padding-top:9px;color:rgba(255,255,255,.64)}
+.money-story-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+.money-story-metrics>div{min-width:0;padding:6px 7px;border-radius:10px;background:rgba(255,255,255,.08)}
+.money-story-metrics small{display:block;font-size:9px;color:rgba(255,255,255,.65);white-space:nowrap}
+.money-story-metrics b{display:block;font-size:11px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.money-story-graph{height:32px;display:flex;align-items:flex-end;gap:6px;margin-top:9px;padding:0 2px}
+.money-story-graph span{display:block;flex:1;min-width:5px;max-width:38px;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.62);opacity:.9}
+.money-story-card.tone-health{background:linear-gradient(135deg,#153b37,#18534a);border-color:#287c6d}
+.money-story-card.tone-pressure{background:linear-gradient(135deg,#47262e,#642d3b);border-color:#9b4b5b}
+.money-story-card.tone-food{background:linear-gradient(135deg,#49351e,#65451f);border-color:#98713a}
+.money-story-card.tone-travel{background:linear-gradient(135deg,#173c4b,#1d5962);border-color:#347c88}
+.money-story-card.tone-rental{background:linear-gradient(135deg,#26334d,#344a70);border-color:#536d9d}
+.money-story-card.tone-lottery{background:linear-gradient(135deg,#3d2b50,#574070);border-color:#8060a0}
+.money-story-card.tone-trading{background:linear-gradient(135deg,#1d3656,#28517b);border-color:#4778aa}
+.money-story-card.tone-alert{background:linear-gradient(135deg,#4a3020,#68412a);border-color:#a16a3e}
+.money-story-card.tone-home{background:linear-gradient(135deg,#283d42,#34585a);border-color:#527e7e}
+.money-story-card.tone-shopping{background:linear-gradient(135deg,#44304a,#5a3e63);border-color:#87608f}
+.money-story-card.tone-warm{background:linear-gradient(135deg,#4a3425,#674a31);border-color:#9b7650}
+.money-story-card.tone-insight{background:linear-gradient(135deg,#202b43,#263858);border-color:#465d87}
+.money-story-card.tone-health .money-story-amount{color:#9af0c9}
+.money-story-card.tone-pressure .money-story-amount{color:#ffb0b7}
+.money-story-card.tone-food .money-story-amount,.money-story-card.tone-warm .money-story-amount{color:#ffdc9c}
+.money-story-card.tone-travel .money-story-amount,.money-story-card.tone-rental .money-story-amount{color:#a5e8f0}
+.money-story-card.tone-lottery .money-story-amount{color:#dfc0ff}
+.money-story-card.tone-trading .money-story-amount{color:#b9d8ff}
+.money-story-card.tone-alert .money-story-amount{color:#ffd0a6}
+@media(max-width:380px){.money-story-card{min-height:242px;padding:14px}.money-story-amount{font-size:24px}.money-story-title{font-size:16px}.money-story-copy{font-size:11px}.money-story-metrics{gap:4px}.money-story-metrics>div{padding:5px}.money-story-metrics b{font-size:10px}}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
@@ -1186,76 +1223,103 @@ function homeRecentRow(x){
 function renderMoneyStories(){
  const track=$('moneyStoriesTrack'),dots=$('moneyStoriesDots'),count=$('moneyStoriesCount');
  if(!track||!dots||!count)return;
- const entries=(db.entries||[]).filter(x=>x.type==='expense'&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))&&Number(x.amount)>0);
- const now=new Date(today()+'T12:00:00'),dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- const start7=new Date(now);start7.setDate(start7.getDate()-6);
- const start14=new Date(now);start14.setDate(start14.getDate()-13);
- const start30=new Date(now);start30.setDate(start30.getDate()-29);
- const start60=new Date(now);start60.setDate(start60.getDate()-59);
- const between=(x,a,b)=>x.date>=dayKey(a)&&x.date<=dayKey(b);
- const sumByCategory=list=>{const m=new Map();list.forEach(x=>{const k=String(x.category||'Other').trim()||'Other',v=m.get(k)||{amount:0,count:0};v.amount+=Number(x.amount)||0;v.count++;m.set(k,v)});return m};
- const last7=sumByCategory(entries.filter(x=>between(x,start7,now)));
- const prev7=sumByCategory(entries.filter(x=>x.date>=dayKey(start14)&&x.date<dayKey(start7)));
- const last30=sumByCategory(entries.filter(x=>between(x,start30,now)));
- const prev30=sumByCategory(entries.filter(x=>x.date>=dayKey(start60)&&x.date<dayKey(start30)));
- const icons=[[/cigarette|smok|tobacco|সিগারেট|ধূমপান/i,'🚬'],[/tea|coffee|চা|কফি/i,'☕'],[/fast.?food|burger|pizza|ফাস্ট.?ফুড/i,'🍔'],[/snack|চিপস|নাস্তা/i,'🍟'],[/fuel|petrol|diesel|জ্বালানি/i,'⛽'],[/travel|transport|ট্রাভেল|যাতায়াত/i,'🚕'],[/medicine|health|medical|ওষুধ/i,'💊'],[/shopping|clothing|কাপড়/i,'🛍️'],[/movie|entertainment|সিনেমা/i,'🎬'],[/household|grocery|মুদিখানা/i,'🛒']];
- const iconFor=name=>(icons.find(([re])=>re.test(name))||[null,'💸'])[1];
- const categories=new Set([...last30.keys(),...prev30.keys()]);
+ const validDate=x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x||''));
+ const now=new Date(today()+'T12:00:00'),key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+ const start30=shift(now,-29),start60=shift(now,-59),start90=shift(now,-89);
+ const inRange=(x,a,b)=>validDate(x.date)&&x.date>=key(a)&&x.date<=key(b);
+ const allExpenses=(db.entries||[]).filter(x=>x.type==='expense'&&validDate(x.date)&&Number(x.amount)>0);
+ const current30=allExpenses.filter(x=>inRange(x,start30,now)),previous30=allExpenses.filter(x=>x.date>=key(start60)&&x.date<key(start30));
+ const current7=allExpenses.filter(x=>inRange(x,shift(now,-6),now)),previous7=allExpenses.filter(x=>x.date>=key(shift(now,-13))&&x.date<key(shift(now,-6)));
+ const sum=list=>list.reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const matches=(name,re)=>re.test(String(name||''));
+ const categorySum=(list,re)=>sum(list.filter(x=>matches(x.category,re)));
+ const categoryRecords=(list,re)=>list.filter(x=>matches(x.category,re));
+ const moneySafe=n=>money(Math.max(0,Number(n)||0));
+ const fmt=n=>money(Number(n)||0);
  const stories=[];
- // Reveal a useful relationship between related food categories when both have recorded activity.
- const fastFood=[...last30].filter(([k])=>/fast.?food|burger|pizza|takeaway/i.test(k)).reduce((a,[,v])=>a+v.amount,0);
- const goodFood=[...last30].filter(([k])=>/good.?food|home.?food|healthy.?food/i.test(k)).reduce((a,[,v])=>a+v.amount,0);
- if(fastFood>0&&goodFood>0){
-  const ratio=fastFood/goodFood;
-  stories.push({category:'Food choices',emoji:'🍔',amountLabel:ratio>=1.05?(ratio.toFixed(1).replace(/\.0$/,'')+'× more'):'Nearly balanced',title:ratio>=1.05?'Convenience is costing more':'Your food spend is more balanced',copy:ratio>=1.05?'Fast food is '+ratio.toFixed(1).replace(/\.0$/,'')+'× your good-food spend.':'Your food spending is nearly balanced.',foot:'Last 30 days · Recorded expenses',isWin:false,comparison:true});
+ const add=(o)=>stories.push(o);
+ const chart=(values)=>({values:values.map(v=>Math.max(0,Number(v)||0)),kind:'bars'});
+ const weeklyCategory=(re)=>{const out=[0,0,0,0];current30.forEach(x=>{if(matches(x.category,re)){const age=Math.floor((now-new Date(x.date+'T12:00:00'))/86400000);const idx=Math.max(0,Math.min(3,3-Math.floor(age/7)));out[idx]+=Number(x.amount)||0}});return out};
+ const trendStory=(name,emoji,re,tone,upCopy,downCopy)=>{
+  const cur=categoryRecords(current30,re),prev=categoryRecords(previous30,re),week=categoryRecords(current7,re),priorWeek=categoryRecords(previous7,re);
+  const amount=sum(cur),old=sum(prev),weekAmount=sum(week),oldWeek=sum(priorWeek);
+  if(!cur.length&&!prev.length)return;
+  const compareBase=oldWeek>0?oldWeek:old;
+  const compareNow=oldWeek>0?weekAmount:amount;
+  const period=oldWeek>0?'previous 7 days':'previous 30 days';
+  let isWin=compareBase>0&&compareNow<compareBase*.95&&compareBase-compareNow>=50;
+  let title,copy,headline;
+  if(isWin){headline=fmt(compareBase-compareNow)+' less';title='A little progress, with real impact';copy=downCopy||'Your recorded spending is lower. Keep the change that feels sustainable.'}
+  else{headline=fmt(amount);title=upCopy||'A small habit worth noticing';copy=cur.length+' recorded purchases in the last 30 days. Small spends can add up.'}
+  add({category:name,emoji,tone,headline,title,copy,foot:isWin?'Compared with the '+period+'.':'Last 30 days · Recorded expenses',graph:chart(weeklyCategory(re)),win:isWin});
+ };
+ // 1. Overall position: same all-time basis as the four headline figures; Lottery and Trading remain separate from core cash flow.
+ const t=totals(),core=t.inc-t.exp-t.sav;
+ if(t.inc>0||t.exp>0||t.sav>0||t.l!==0||t.tr!==0){
+  let status='🟡',statusText='Keep an eye on cash flow',tone='health';
+  if(t.inc+t.exp+t.sav===0){status='⚪';statusText='More records needed'}
+  else if(core<0){status='🔴';statusText='Spending is ahead of income';tone='pressure'}
+  else if(core>0&&t.sav>0){status='🟢';statusText='Core cash flow is positive';tone='health'}
+  else if(core>0){status='🟡';statusText='Room to build savings'}
+  const el={category:'Money health',emoji:status, tone, headline:statusText,title:'Your money at a glance',copy:'Income '+fmt(t.inc)+' · Expenses '+fmt(t.exp)+' · Savings '+fmt(t.sav)+'. Additional P&L: '+fmt(t.l+t.tr)+'.',foot:'All recorded entries · Core cash flow excludes Lottery and Trading.',metrics:[['Income',t.inc],['Expenses',t.exp],['Savings',t.sav],['Add P&L',t.l+t.tr]]};
+  add(el);
  }
- [...categories].map(category=>({category,current:last30.get(category)||{amount:0,count:0},previous:prev30.get(category)||{amount:0,count:0},week:last7.get(category)||{amount:0,count:0},weekBefore:prev7.get(category)||{amount:0,count:0}}))
- .sort((a,b)=>b.current.amount-a.current.amount||b.previous.amount-a.previous.amount)
- .forEach(v=>{
-  if(/good.?food|home.?food|healthy.?food/i.test(v.category)&&fastFood>0&&goodFood>0)return;
-  if(/fast.?food|burger|pizza|takeaway/i.test(v.category)&&fastFood>0&&goodFood>0)return;
-  if(v.current.count+v.previous.count<2||stories.length>=5)return;
-  let isWin=false,delta=0,period='';
-  if(v.weekBefore.amount>0&&v.weekBefore.amount-v.week.amount>=50&&v.week.amount<v.weekBefore.amount*.95){isWin=true;delta=v.weekBefore.amount-v.week.amount;period='previous 7 days'}
-  else if(v.previous.amount>0&&v.previous.amount-v.current.amount>=50&&v.current.amount<v.previous.amount*.95){isWin=true;delta=v.previous.amount-v.current.amount;period='previous 30 days'}
-  if(isWin){
-   const key=v.category.toLowerCase();
-   let title='A little progress worth noticing',copy='Less spent than the '+period+'. A small change worth keeping.';
-   if(/fuel|petrol|diesel/.test(key)){
-    title='A lighter week on the road';
-    copy='Less fuel spend. If usage fell too, so may your footprint.';
-   }else if(/car.?rental|rent.?a.?car/.test(key)){
-    title='More room in your travel budget';
-    copy='A lighter rental bill. More room for the next trip.';
-   }else if(/cigarette|smok|tobacco/.test(key)){
-    title='A healthier direction';
-    copy='Less spent on cigarettes. If you smoked less too, that is a meaningful step for your health.';
-   }else if(/tea|coffee/.test(key)){
-    title='Small sips, smaller spend';
-    copy='Fewer coffee runs? More room in your daily budget.';
-   }else if(/fast.?food|burger|pizza/.test(key)){
-    title='A lighter week for takeaways';
-    copy='A lighter '+v.category+' bill. Keep that momentum.';
-   }
-   stories.push({category:v.category,emoji:iconFor(v.category),amount:delta,title,copy,foot:'Compared with your recorded spending in the '+period+'.',isWin:true});
-  }else if(v.current.amount>0&&v.current.count>=2){
-   const pace=v.current.amount/30*12;
-   stories.push({category:v.category,emoji:iconFor(v.category),amount:v.current.amount,title:v.category+' adds up quietly',copy:v.current.count+' purchases in 30 days. Small spends can add up.',foot:'At this pace, that is about '+money(pace)+' over 12 months.',isWin:false});
-  }
- });
- if(!stories.length){track.innerHTML='<div class="money-story-empty">Add a few more expenses and your first personalised money stories will appear here.</div>';dots.replaceChildren();count.textContent='Waiting for your stories';return}
+ // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
+ trendStory('Cigarettes','🚬',/cigarette|smok|tobacco|সিগারেট|ধূমপান/i,'health','Every purchase adds up','Less spent on cigarettes. If that reflects fewer cigarettes too, it is a positive step for your health.');
+ // Tea / coffee is useful only when there is enough activity to tell a story.
+ const teaRe=/tea|coffee|চা|কফি/i;
+ if(categoryRecords(current30,teaRe).length>=2||categoryRecords(previous30,teaRe).length>=2)trendStory('Tea & coffee','☕',teaRe,'warm','Small sips, steady spending','A little awareness of daily cups can make room in both your budget and bedtime.');
+ // 3. Fast food vs good / home food comparison.
+ const fastRe=/fast.?food|burger|pizza|takeaway|ফাস্ট.?ফুড/i,goodRe=/good.?food|home.?food|healthy.?food|ঘরের খাবার|ভালো খাবার/i;
+ const fast=categorySum(current30,fastRe),good=categorySum(current30,goodRe);
+ if(fast>0&&good>0){
+  const ratio=fast/good,high=fast>good;
+  add({category:'Food choices',emoji:'🍔',tone:'food',headline:high?(ratio.toFixed(1).replace(/\\.0$/,'')+'× more'):'Nearly balanced',title:high?'Convenience is taking the bigger share':'Your food spending is more balanced',copy:high?'Fast food costs '+ratio.toFixed(1).replace(/\\.0$/,'')+'× your good-food spend. Worth a second thought?':'Good food is keeping pace with convenience food. A balance worth keeping.',foot:'Last 30 days · Fast food '+fmt(fast)+' · Good food '+fmt(good)+'.',graph:chart([categorySum(current30.filter(x=>x.date>=key(shift(now,-6))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-6))&&x.date>=key(shift(now,-13))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-13))&&x.date>=key(shift(now,-20))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-20))),fastRe)])});
+ }
+ // 4–5. Fuel and car rental.
+ trendStory('Fuel','⛽',/fuel|petrol|diesel|জ্বালানি/i,'travel','Fuel spending is adding up','A lower fuel bill can be good for your wallet. If it reflects less fuel used, it may also mean fewer emissions.');
+ trendStory('Car rental','🚗',/car.?rental|rent.?a.?car|zoom.?car|revv|my.?choize/i,'rental','Rental costs deserve a look','Rental spending can quietly shrink the travel budget. Compare the cost with the trips it makes possible.');
+ // 6. Lottery: actual ticket spend, prizes and net result; never frame as an opportunity to win back losses.
+ const lottery=(db.lottery||[]).filter(x=>validDate(x.date)&&x.date>=key(start30)&&x.date<=key(now));
+ if(lottery.length){
+  const spend=sum(lottery.map(x=>({amount:x.amount}))),prizes=sum(lottery.map(x=>({amount:x.result==='Won'?x.prize:0}))),net=prizes-spend;
+  const weekly=[0,0,0,0];lottery.forEach(x=>{const age=Math.floor((now-new Date(x.date+'T12:00:00'))/86400000),idx=Math.max(0,Math.min(3,3-Math.floor(age/7)));weekly[idx]+=Number(x.amount)||0});
+  add({category:'Lottery',emoji:'🎟️',tone:'lottery',headline:fmt(net),title:net>=0?'Prizes exceeded ticket spend':'Hope has a price tag',copy:'Tickets '+fmt(spend)+' · Prizes '+fmt(prizes)+'. Net result: '+(net>=0?'+':'')+fmt(net)+'.',foot:'Last 30 days · Past results do not predict future draws.',graph:chart(weekly),metrics:[['Tickets',spend],['Prizes',prizes],['Net',net]]});
+ }
+ // 7. Trading: closed positions only; gross P/L, charges and net are shown separately.
+ const closedTrades=(db.trades||[]).filter(x=>x.closed);
+ const tradeDate=x=>String(x.exit||x.entry||'').slice(0,10);
+ const datedTrades=closedTrades.filter(x=>validDate(tradeDate(x))&&tradeDate(x)>=key(start30)&&tradeDate(x)<=key(now));
+ if(datedTrades.length){
+  const gross=sum(datedTrades.map(x=>({amount:x.gross}))),charges=sum(datedTrades.map(x=>({amount:x.charges}))),net=gross-charges;
+  const monthly=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');monthly.push(closedTrades.filter(x=>tradeDate(x).slice(0,7)===k).reduce((a,x)=>a+(Number(x.gross)||0)-(Number(x.charges)||0),0))}
+  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(monthly),metrics:[['Gross P&L',gross],['Charges',charges],['Net P&L',net]]});
+ }
+ // 8. Unusual individual transactions, compared with the user's own category history.
+ const older=allExpenses.filter(x=>x.date>=key(start90)&&x.date<key(start30));
+ const byCategory=new Map();older.forEach(x=>{const k=String(x.category||'Other').toLowerCase();if(!byCategory.has(k))byCategory.set(k,[]);byCategory.get(k).push(Number(x.amount)||0)});
+ const unusual=current30.map(x=>{const vals=byCategory.get(String(x.category||'Other').toLowerCase())||[];if(vals.length<4)return null;const sorted=[...vals].sort((a,b)=>a-b),median=sorted[Math.floor(sorted.length/2)];return median>0&&Number(x.amount)>=Math.max(1000,median*3)?{x,median}:null}).filter(Boolean).sort((a,b)=>Number(b.x.amount)-Number(a.x.amount)).slice(0,3);
+ unusual.forEach(({x,median})=>add({category:'Unusual spending',emoji:'⚠️',tone:'alert',headline:fmt(x.amount),title:'This purchase stands out',copy:x.category+' was much higher than your usual '+x.category+' entries. Check whether it was expected.',foot:'Recorded '+x.date+' · About '+(Number(x.amount)/median).toFixed(1)+'× your earlier typical entry.'}));
+ // Also surface other categories only when the same category shows a clear positive or negative movement.
+ const requested=[['Household','🛒',/household|grocery|groceries|মুদিখানা/i,'home'],['Shopping','🛍️',/shopping|clothing|apparel|কাপড়/i,'shopping']];
+ requested.forEach(([name,emoji,re,tone])=>{if(categoryRecords(current30,re).length>=2||categoryRecords(previous30,re).length>=2)trendStory(name,emoji,re,tone,name+' spending is adding up','Your recorded spending is lower. Keep what works, without cutting what you need.')});
+ if(!stories.length){track.innerHTML='<div class="money-story-empty">Your stories will appear as your records reveal useful patterns.</div>';dots.replaceChildren();count.textContent='No stories yet';return}
  track.replaceChildren();dots.replaceChildren();
+ const toneClasses=['health','pressure','food','travel','rental','lottery','trading','alert','home','shopping','warm'];
  stories.forEach((story,i)=>{
-  const card=document.createElement('article');const storyKey=String(story.category||'').toLowerCase();const tone=story.isWin?'win':/cigarette|smok|tobacco/.test(storyKey)?'health':/food|burger|pizza|tea|coffee|snack/.test(storyKey)?'food':/fuel|petrol|diesel|travel|rental|transport/.test(storyKey)?'travel':/household|grocery|home/.test(storyKey)?'home':'insight';card.className='money-story-card tone-'+tone;
+  const card=document.createElement('article');card.className='money-story-card tone-'+(toneClasses.includes(story.tone)?story.tone:'insight');
   const top=document.createElement('div');top.className='money-story-top';
-  const emoji=document.createElement('span');emoji.className='money-story-emoji';emoji.textContent=story.emoji;
-  const label=document.createElement('span');label.className='money-story-label';label.textContent=story.isWin?'Small win':story.comparison?'Smart comparison':'Money moment';
+  const emoji=document.createElement('span');emoji.className='money-story-emoji';emoji.textContent=story.emoji||'💡';
+  const label=document.createElement('span');label.className='money-story-label';label.textContent=story.win?'Small win':story.category==='Money health'?'MONEY HEALTH':story.category==='Unusual spending'?'WORTH A LOOK':story.category.toUpperCase();
   top.append(emoji,label);
-  const amount=document.createElement('div');amount.className='money-story-amount';amount.textContent=story.amountLabel||money(story.amount)+(story.isWin?' less':'');
-  const title=document.createElement('div');title.className='money-story-title';title.textContent=story.title;
-  const copy=document.createElement('p');copy.className='money-story-copy';copy.textContent=story.copy;
-  const foot=document.createElement('div');foot.className='money-story-foot';foot.textContent=story.foot;
-  card.append(top,amount,title,copy,foot);track.append(card);
+  const amount=document.createElement('div');amount.className='money-story-amount';amount.textContent=story.headline||'';
+  const title=document.createElement('div');title.className='money-story-title';title.textContent=story.title||'';
+  const copy=document.createElement('p');copy.className='money-story-copy';copy.textContent=story.copy||'';
+  card.append(top,amount,title,copy);
+  if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';story.metrics.forEach(([label,value])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=fmt(value);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
+  if(story.graph&&story.graph.values.length){const graph=document.createElement('div');graph.className='money-story-graph';graph.setAttribute('aria-label','Actual spending trend');const max=Math.max(1,...story.graph.values);story.graph.values.forEach((v,j)=>{const bar=document.createElement('span');bar.style.height=Math.max(4,Math.round(v/max*28))+'px';bar.title=fmt(v);graph.append(bar)});card.append(graph)}
+  const foot=document.createElement('div');foot.className='money-story-foot';foot.textContent=story.foot||'Based on recorded data.';card.append(foot);track.append(card);
   const dot=document.createElement('span');if(i===0)dot.className='active';dots.append(dot);
  });
  count.textContent=stories.length+' '+(stories.length===1?'story':'stories');
