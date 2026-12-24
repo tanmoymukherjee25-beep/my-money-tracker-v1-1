@@ -1162,7 +1162,7 @@ function homeRecentRow(x){
 function renderMoneyStories(){
  const track=$('moneyStoriesTrack'),dots=$('moneyStoriesDots'),count=$('moneyStoriesCount');
  if(!track||!dots||!count)return;
- const entries=(db.entries||[]).filter(x=>x.type==='expense'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date||''))&&Number(x.amount)>0);
+ const entries=(db.entries||[]).filter(x=>x.type==='expense'&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))&&Number(x.amount)>0);
  const now=new Date(today()+'T12:00:00'),start=new Date(now);start.setDate(start.getDate()-29);
  const priorStart=new Date(start);priorStart.setDate(priorStart.getDate()-30);
  const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
