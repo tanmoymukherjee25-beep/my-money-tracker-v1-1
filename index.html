@@ -2032,6 +2032,17 @@ function renderHomeBreakdown(){
  const totalLabel=document.createElement('span');totalLabel.textContent=type==='extra'?'Net Add P&L':'Total '+(type==='income'?'income':type==='expense'?'expenses':'savings');
  const totalValue=document.createElement('strong');totalValue.textContent=money(total);totalValue.className=total>0?'positive':total<0?'negative':'';
  totalRow.append(totalLabel,totalValue);panel.append(totalRow);
+ if(type==='extra'&&total<0){
+  const monthKey=today().slice(0,7);
+  const monthlyIncome=(db.entries||[]).filter(x=>x.type==='income'&&x.date&&x.date.slice(0,7)===monthKey).reduce((a,x)=>a+(Number(x.amount)||0),0);
+  if(monthlyIncome>0){
+   const lossShare=Math.round(Math.abs(total)/monthlyIncome*100);
+   const warning=document.createElement('p');warning.className='home-breakdown-warning';
+   warning.textContent='⚠ Your overall Add P&L loss is '+lossShare+'% of your recorded income this month.';
+   warning.style.cssText='margin:14px 0 4px;padding:12px 14px;border:1px solid #d99a2555;border-radius:13px;background:color-mix(in srgb,#d99a25 11%,var(--card));color:#d99a25;font-weight:700;line-height:1.45';
+   panel.append(warning);
+  }
+ }
  const note=document.createElement('p');note.className='home-breakdown-detail';
  note.textContent=type==='extra'?'Lottery and closed-trade net results are shown separately. Percentages show each component’s share of the absolute component amounts, so positive and negative results can be compared without misleading net percentages.': 'All-time recorded '+(type==='income'?'income':type==='expense'?'expenses':'savings')+'. Percentages are each category’s share of this section total.';
  panel.append(note);
