@@ -1263,6 +1263,7 @@ function moneyStoryGuidance(story){
  const category=String(story.category||'').toLowerCase();
  const guidance={
   'money health':['A cash-flow gap can quietly consume the balance you already had. The goal is to make regular income cover regular life.',['Review the three largest flexible expenses.','Set a realistic weekly limit for one category.','Keep savings separate from money needed for bills.']],
+  'monthly story':['A month-to-month change is useful only when the comparison covers the same number of days. One-off purchases can distort the picture.',['Check which categories explain most of the difference.','Separate one-time purchases from habits likely to repeat.','Choose one realistic target for the remaining days or next month.']],
   'cigarettes':['Small repeat purchases can become a large annual cost. A gradual, realistic reduction is more useful than an unrealistic promise.',['Track each purchase for seven days without judging yourself.','Choose one practical reduction for next week.','Move the amount you avoid spending into savings.']],
   'tea & coffee':['Frequent small purchases are easy to overlook because each one feels inexpensive.',['Notice which days or situations trigger extra purchases.','Choose a comfortable weekly amount.','Keep the habit you enjoy; reduce only the spend that feels unnecessary.']],
   'food choices':['The comparison is about recorded category spending, not a judgement about what you should eat.',['Review the purchases behind the higher total.','Plan one or two convenient alternatives before busy days.','Compare again only after enough new records exist.']],
@@ -1381,6 +1382,19 @@ function renderMoneyStories(){
  // Also surface other categories only when the same category shows a clear positive or negative movement.
  const requested=[['Household','🛒',/household|grocery|groceries|মুদিখানা/i,'home'],['Shopping','🛍️',/shopping|clothing|apparel|কাপড়/i,'shopping']];
  requested.forEach(([name,emoji,re,tone])=>{if(categoryRecords(current30,re).length>=2||categoryRecords(previous30,re).length>=2)trendStory(name,emoji,re,tone,name+' spending is adding up','Your recorded spending is lower. Keep what works, without cutting what you need.')});
+ // A monthly reflection appears only when same-day spending differs meaningfully from the previous month.
+ const currentMonthKey=key(now).slice(0,7),previousMonthDate=new Date(now.getFullYear(),now.getMonth()-1,1),previousMonthKey=key(previousMonthDate).slice(0,7);
+ const previousMonthDayLimit=Math.min(now.getDate(),new Date(previousMonthDate.getFullYear(),previousMonthDate.getMonth()+1,0).getDate());
+ const thisMonthRecords=allExpenses.filter(x=>x.date.slice(0,7)===currentMonthKey);
+ const comparablePreviousRecords=allExpenses.filter(x=>x.date.slice(0,7)===previousMonthKey&&Number(x.date.slice(8,10))<=previousMonthDayLimit);
+ if(thisMonthRecords.length>=3&&comparablePreviousRecords.length>=3){
+  const thisMonthSpend=sum(thisMonthRecords),previousComparableSpend=sum(comparablePreviousRecords),difference=thisMonthSpend-previousComparableSpend;
+  const changePercent=previousComparableSpend>0?(difference/previousComparableSpend)*100:0;
+  if(previousComparableSpend>0&&Math.abs(difference)>=500&&Math.abs(changePercent)>=15){
+   const direction=difference>0?'more':'less';
+   add({key:'monthly-reflection-'+currentMonthKey,once:true,category:'Monthly story',emoji:'📖',tone:'insight',headline:(changePercent>0?'+':'')+Math.round(changePercent)+'%',title:difference>0?'Your month is asking for more breathing room':'A quieter month is taking shape',copy:'You recorded '+fmt(thisMonthSpend)+' in expenses through day '+now.getDate()+', compared with '+fmt(previousComparableSpend)+' over the same number of days last month. That is '+Math.abs(Math.round(changePercent))+'% '+direction+'.',signal:changePercent,foot:'Same number of calendar days · Recorded expenses only.',metrics:[['This month',thisMonthSpend],['Same days last month',previousComparableSpend],['Difference',difference]]});
+  }
+ }
  // Only surface a repeat when the underlying signal has materially changed. A new month alone is not a reason to repeat a story.
  const priorHistory=readMoneyStoryHistory();
  const freshStories=stories.filter(story=>{const prior=priorHistory[story.key];if(!prior)return true;if(story.once||prior.once)return false;const current=Number(story.signal),previous=Number(prior.signal);if(!Number.isFinite(current)||!Number.isFinite(previous))return false;const minimum=Number(story.minChange)||100,ratio=Number(story.changeRatio)||.2;return Math.abs(current-previous)>=Math.max(minimum,Math.abs(previous)*ratio)});
