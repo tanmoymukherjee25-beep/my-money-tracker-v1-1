@@ -1410,8 +1410,7 @@ function renderMoneyStories(){
   }
   const voice=voices[(storyCycle+hashText(story.category))%voices.length];
   story.title=voice[0];
-  story.copy=voice[1];
-  if(story.category==='Money health'&&story.preserveCopy){return;}
+  if(!story.preserveCopy)story.copy=voice[1];
  });
  if(!stories.length){track.innerHTML='<div class="money-story-empty">Your stories will appear as your records reveal useful patterns.</div>';dots.replaceChildren();count.textContent='No stories yet';return}
  track.replaceChildren();dots.replaceChildren();
