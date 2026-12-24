@@ -894,7 +894,7 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 .money-story-card.tone-trading .money-story-amount{color:#b9d8ff}
 .money-story-card.tone-alert .money-story-amount{color:#ffd0a6}
 @media(max-width:380px){.money-story-card{min-height:242px;padding:14px}.money-story-amount{font-size:24px}.money-story-title{font-size:16px}.money-story-copy{font-size:11px}.money-story-metrics{gap:4px}.money-story-metrics>div{padding:5px}.money-story-metrics b{font-size:10px}}
-</style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
+.money-story-graph{align-items:center;position:relative}.money-story-graph:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.25)}.money-story-graph span{position:relative;z-index:1;max-height:14px}.money-story-graph span.is-negative{background:#ff9ca5;border-radius:2px 2px 5px 5px;align-self:flex-start}.money-story-graph span.is-positive{background:rgba(255,255,255,.72);border-radius:5px 5px 2px 2px;align-self:flex-end}</style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
 let appLanguage=(localStorage.getItem(MMT_LANGUAGE_KEY)==='bn'?'bn':'en');
@@ -1223,7 +1223,7 @@ function homeRecentRow(x){
 function renderMoneyStories(){
  const track=$('moneyStoriesTrack'),dots=$('moneyStoriesDots'),count=$('moneyStoriesCount');
  if(!track||!dots||!count)return;
- const validDate=x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x||''));
+ const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''));
  const now=new Date(today()+'T12:00:00'),key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
  const start30=shift(now,-29),start60=shift(now,-59),start90=shift(now,-89);
@@ -1235,11 +1235,10 @@ function renderMoneyStories(){
  const matches=(name,re)=>re.test(String(name||''));
  const categorySum=(list,re)=>sum(list.filter(x=>matches(x.category,re)));
  const categoryRecords=(list,re)=>list.filter(x=>matches(x.category,re));
- const moneySafe=n=>money(Math.max(0,Number(n)||0));
  const fmt=n=>money(Number(n)||0);
  const stories=[];
  const add=(o)=>stories.push(o);
- const chart=(values)=>({values:values.map(v=>Math.max(0,Number(v)||0)),kind:'bars'});
+ const chart=(values)=>({values:values.map(v=>Number(v)||0),kind:'bars'});
  const weeklyCategory=(re)=>{const out=[0,0,0,0];current30.forEach(x=>{if(matches(x.category,re)){const age=Math.floor((now-new Date(x.date+'T12:00:00'))/86400000);const idx=Math.max(0,Math.min(3,3-Math.floor(age/7)));out[idx]+=Number(x.amount)||0}});return out};
  const trendStory=(name,emoji,re,tone,upCopy,downCopy)=>{
   const cur=categoryRecords(current30,re),prev=categoryRecords(previous30,re),week=categoryRecords(current7,re),priorWeek=categoryRecords(previous7,re);
@@ -1275,7 +1274,7 @@ function renderMoneyStories(){
  const fast=categorySum(current30,fastRe),good=categorySum(current30,goodRe);
  if(fast>0&&good>0){
   const ratio=fast/good,high=fast>good;
-  add({category:'Food choices',emoji:'🍔',tone:'food',headline:high?(ratio.toFixed(1).replace(/\\.0$/,'')+'× more'):'Nearly balanced',title:high?'Convenience is taking the bigger share':'Your food spending is more balanced',copy:high?'Fast food costs '+ratio.toFixed(1).replace(/\\.0$/,'')+'× your good-food spend. Worth a second thought?':'Good food is keeping pace with convenience food. A balance worth keeping.',foot:'Last 30 days · Fast food '+fmt(fast)+' · Good food '+fmt(good)+'.',graph:chart([categorySum(current30.filter(x=>x.date>=key(shift(now,-6))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-6))&&x.date>=key(shift(now,-13))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-13))&&x.date>=key(shift(now,-20))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-20))),fastRe)])});
+  add({category:'Food choices',emoji:'🍔',tone:'food',headline:high?(ratio.toFixed(1).replace(/\.0$/,'')+'× more'):'Nearly balanced',title:high?'Convenience is taking the bigger share':'Your food spending is more balanced',copy:high?'Fast food costs '+ratio.toFixed(1).replace(/\.0$/,'')+'× your good-food spend. Worth a second thought?':'Good food is keeping pace with convenience food. A balance worth keeping.',foot:'Last 30 days · Fast food '+fmt(fast)+' · Good food '+fmt(good)+'.',graph:chart([categorySum(current30.filter(x=>x.date>=key(shift(now,-6))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-6))&&x.date>=key(shift(now,-13))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-13))&&x.date>=key(shift(now,-20))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-20))),fastRe)])});
  }
  // 4–5. Fuel and car rental.
  trendStory('Fuel','⛽',/fuel|petrol|diesel|জ্বালানি/i,'travel','Fuel spending is adding up','A lower fuel bill can be good for your wallet. If it reflects less fuel used, it may also mean fewer emissions.');
@@ -1318,7 +1317,7 @@ function renderMoneyStories(){
   const copy=document.createElement('p');copy.className='money-story-copy';copy.textContent=story.copy||'';
   card.append(top,amount,title,copy);
   if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';story.metrics.forEach(([label,value])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=fmt(value);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
-  if(story.graph&&story.graph.values.length){const graph=document.createElement('div');graph.className='money-story-graph';graph.setAttribute('aria-label','Actual spending trend');const max=Math.max(1,...story.graph.values);story.graph.values.forEach((v,j)=>{const bar=document.createElement('span');bar.style.height=Math.max(4,Math.round(v/max*28))+'px';bar.title=fmt(v);graph.append(bar)});card.append(graph)}
+  if(story.graph&&story.graph.values.length){const graph=document.createElement('div');graph.className='money-story-graph';graph.setAttribute('aria-label','Actual spending trend');const max=Math.max(1,...story.graph.values.map(v=>Math.abs(v)));story.graph.values.forEach(v=>{const bar=document.createElement('span');bar.style.height=Math.max(3,Math.round(Math.abs(v)/max*14))+'px';bar.className=v<0?'is-negative':'is-positive';bar.title=fmt(v);graph.append(bar)});card.append(graph)}
   const foot=document.createElement('div');foot.className='money-story-foot';foot.textContent=story.foot||'Based on recorded data.';card.append(foot);track.append(card);
   const dot=document.createElement('span');if(i===0)dot.className='active';dots.append(dot);
  });
