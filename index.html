@@ -700,7 +700,70 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 .home-row-menu button{width:100%;min-height:32px;padding:6px 9px;text-align:left;font-size:11px;border-radius:8px}
 .home-row-menu .home-row-delete{color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
 @media(max-width:390px){#recentTransactionsSection #recent .item>div:last-child{flex-basis:76px;min-width:76px}.home-row-actions>summary{width:28px;height:28px}}
-\n/* V1.2 Safe-to-Spend refinement: remove duplicate figures and surface future funding risk clearly. */\n#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:repeat(2,minmax(0,1fr));}\n#safeToSpendSection #safeToSpendSummary .future-readiness-card{margin-top:2px;padding:15px;border-color:#d99a254d;background:rgba(217,154,37,.07);}\n#safeToSpendSection #safeToSpendSummary .future-readiness-card.is-covered{border-color:#50d49a55;background:rgba(80,212,154,.07);}\n#safeToSpendSection #safeToSpendSummary .future-readiness-card>b{font-size:21px;}\n#safeToSpendSection #safeToSpendSummary .readiness-gap{margin-top:10px;padding:15px;border:1px solid rgba(255,123,131,.55);border-radius:16px;background:rgba(216,75,85,.12);}\n#safeToSpendSection #safeToSpendSummary .readiness-gap small{color:#ffb0b5;font-weight:750;}\n#safeToSpendSection #safeToSpendSummary .readiness-gap>b{display:block;margin-top:7px;color:#ff8c94;font-size:clamp(22px,5vw,28px);font-variant-numeric:tabular-nums;}\n#safeToSpendSection #safeToSpendSummary .readiness-gap .notice{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5;}\n@media(max-width:360px){#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:minmax(0,1fr);}}\n</style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
+\n/* V1.2 Safe-to-Spend refinement: remove duplicate figures and surface future funding risk clearly. */\n#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:repeat(2,minmax(0,1fr));}\n#safeToSpendSection #safeToSpendSummary .future-readiness-card{margin-top:2px;padding:15px;border-color:#d99a254d;background:rgba(217,154,37,.07);}\n#safeToSpendSection #safeToSpendSummary .future-readiness-card.is-covered{border-color:#50d49a55;background:rgba(80,212,154,.07);}\n#safeToSpendSection #safeToSpendSummary .future-readiness-card>b{font-size:21px;}\n#safeToSpendSection #safeToSpendSummary .readiness-gap{margin-top:10px;padding:15px;border:1px solid rgba(255,123,131,.55);border-radius:16px;background:rgba(216,75,85,.12);}\n#safeToSpendSection #safeToSpendSummary .readiness-gap small{color:#ffb0b5;font-weight:750;}\n#safeToSpendSection #safeToSpendSummary .readiness-gap>b{display:block;margin-top:7px;color:#ff8c94;font-size:clamp(22px,5vw,28px);font-variant-numeric:tabular-nums;}\n#safeToSpendSection #safeToSpendSummary .readiness-gap .notice{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5;}\n@media(max-width:360px){#safeToSpendSection #safeToSpendSummary .commitment-summary{grid-template-columns:minmax(0,1fr);}}\n
+/* Money Intelligence hierarchy refinement — approved Step 1; presentation only */
+#moneyIntelligence{border-radius:20px!important;box-shadow:0 10px 26px rgba(4,15,35,.16)!important}
+#moneyIntelligence>.mi-compact-summary{min-height:56px!important;padding:10px 13px!important;gap:10px!important}
+#moneyIntelligence .mi-summary-title{font-size:15px!important;letter-spacing:-.02em}
+#moneyIntelligence .mi-compact-summary .mi-status{font-size:10px!important;padding:5px 9px!important}
+#moneyIntelligence .mi-expanded-content{padding:2px 13px 14px!important}
+#moneyIntelligence .mi-health-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:12px!important;margin:2px 0 12px!important;padding:8px 0 13px!important;border-bottom:1px solid #ffffff24!important}
+#moneyIntelligence .mi-health-indicator{gap:9px!important}
+#moneyIntelligence .mi-health-indicator small{font-size:11px!important;letter-spacing:.01em}
+#moneyIntelligence .mi-health-indicator b{font-size:14px!important;line-height:1.25!important}
+#moneyIntelligence .mi-health-row>p{font-size:12px!important;line-height:1.45!important;color:#e4edff!important}
+#moneyIntelligence .mi-priority-preview{margin:0!important;padding:0!important;border:0!important}
+#moneyIntelligence .mi-priority-preview>.between{margin:0 0 9px!important;align-items:baseline!important}
+#moneyIntelligence .mi-priority-preview>.between b{font-size:14px!important;letter-spacing:-.01em}
+#moneyIntelligence .mi-priority-preview>.between small{font-size:10px!important}
+#moneyIntelligence .mi-insights{gap:8px!important;margin-top:0!important}
+#moneyIntelligence .mi-insight{display:flex!important;align-items:flex-start!important;gap:9px!important;padding:11px 12px!important;border:1px solid #ffffff18!important;border-left:3px solid #8db7ff!important;border-radius:13px!important;background:#ffffff0a!important}
+#moneyIntelligence .mi-insight.is-warning{border-left-color:#e7b43c!important}
+#moneyIntelligence .mi-insight.is-negative{border-left-color:#ff7b83!important}
+#moneyIntelligence .mi-insight.is-positive{border-left-color:#50d49a!important}
+#moneyIntelligence .mi-insight-mark{font-size:13px!important;line-height:1.5!important}
+#moneyIntelligence .mi-insight>div{min-width:0}
+#moneyIntelligence .mi-insight b{font-size:13px!important;line-height:1.35!important;margin-bottom:3px}
+#moneyIntelligence .mi-insight p{font-size:12px!important;line-height:1.42!important;color:#e5edfa!important}
+#moneyIntelligence .mi-full-details{margin-top:13px!important;padding-top:11px!important;border-top:1px solid #ffffff24!important}
+#moneyIntelligence .mi-full-details>summary{font-size:12px!important;min-height:34px;color:#e7f0ff!important}
+#moneyIntelligence .mi-full-details-content{padding-top:8px!important}
+#moneyIntelligence .mi-component-label{margin:17px 0 8px!important;font-size:10px!important;letter-spacing:.1em!important;color:#a9c7f4!important}
+#moneyIntelligence .mi-component-grid{gap:9px!important;margin-top:9px!important}
+#moneyIntelligence .mi-component,#moneyIntelligence .mi-story{border:1px solid #ffffff18!important;border-radius:14px!important;background:#ffffff09!important;padding:13px!important}
+#moneyIntelligence .mi-component small,#moneyIntelligence .mi-story small{color:#b8cbea!important;font-size:10px!important;letter-spacing:.07em!important}
+#moneyIntelligence .mi-component b,#moneyIntelligence .mi-story b{color:#f5f8ff!important;font-size:15px!important;line-height:1.3!important}
+#moneyIntelligence .mi-component p,#moneyIntelligence .mi-story p{color:#d2def0!important;font-size:11px!important;line-height:1.5!important}
+#moneyIntelligence .mi-story-grid{gap:8px!important;margin-top:9px!important}
+#moneyIntelligence .mi-method{margin-top:12px!important;padding-top:11px!important;border-top:1px solid #ffffff20!important}
+#moneyIntelligence .mi-method>summary{font-size:11px!important;color:#b9d1f4!important;min-height:30px;display:flex;align-items:center}
+#moneyIntelligence .mi-method p{color:#c8d6eb!important;font-size:11px!important;line-height:1.5!important}
+#moneyIntelligence .mi-calculation{border-color:#ffffff20!important}
+#moneyIntelligence .mi-calculation summary{color:#a9c7f4!important}
+#moneyIntelligence .mi-calc-row{border-color:#ffffff18!important}
+#moneyIntelligence .mi-calc-row span:first-child,#moneyIntelligence .mi-calc-note{color:#c8d6eb!important}
+@media(max-width:430px){
+ #moneyIntelligence>.mi-compact-summary{min-height:54px!important;padding:9px 11px!important}
+ #moneyIntelligence .mi-summary-title{font-size:14px!important}
+ #moneyIntelligence .mi-expanded-content{padding:1px 11px 12px!important}
+ #moneyIntelligence .mi-health-row{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;gap:8px!important;padding-bottom:10px!important}
+ #moneyIntelligence .mi-health-indicator .financial-health-indicator{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:22px!important}
+ #moneyIntelligence .mi-health-indicator b{font-size:12px!important}
+ #moneyIntelligence .mi-health-row>p{font-size:11px!important;line-height:1.4!important}
+ #moneyIntelligence .mi-priority-preview>.between b{font-size:13px!important}
+ #moneyIntelligence .mi-priority-preview>.between small{font-size:10px!important}
+ #moneyIntelligence .mi-insight{padding:10px!important;gap:8px!important}
+ #moneyIntelligence .mi-insight b{font-size:12px!important}
+ #moneyIntelligence .mi-insight p{font-size:11px!important;line-height:1.4!important}
+ #moneyIntelligence .mi-full-details>summary{font-size:11px!important}
+ #moneyIntelligence .mi-component-grid{grid-template-columns:1fr!important}
+ #moneyIntelligence .mi-story-grid{grid-template-columns:1fr!important}
+ #moneyIntelligence .mi-story{grid-template-columns:minmax(86px,29%) minmax(0,1fr)!important;padding:11px!important}
+ #moneyIntelligence .mi-story b{font-size:12px!important}
+ #moneyIntelligence .mi-story p{font-size:11px!important}
+}
+
+</style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
 let appLanguage=(localStorage.getItem(MMT_LANGUAGE_KEY)==='bn'?'bn':'en');
