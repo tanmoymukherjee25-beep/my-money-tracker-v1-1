@@ -912,6 +912,20 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 .money-story-reaction{min-height:36px;padding:7px 9px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font-size:10px;font-weight:650;line-height:1.25;text-align:left}
 .money-story-reaction.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:inset 0 0 0 1px var(--accent)}
 .money-story-reaction-status{display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.35}
+.money-story-guidance{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,var(--accent) 4%);overflow:hidden}
+.money-story-guidance>summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:11px;font-weight:800;color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.money-story-guidance>summary::-webkit-details-marker{display:none}
+.money-story-guidance>summary:after{content:'＋';font-size:15px}
+.money-story-guidance[open]>summary:after{content:'−'}
+.money-story-guidance-body{padding:0 12px 12px;display:grid;gap:9px}
+.money-story-guidance-body>div{display:grid;gap:3px}
+.money-story-guidance-body small{font-size:9px;letter-spacing:.1em;font-weight:850;color:var(--muted)}
+.money-story-guidance-body p{font-size:11px;line-height:1.45;margin:0;color:var(--text)}
+.money-story-guidance-body ul{margin:2px 0 0;padding-left:17px;color:var(--text);font-size:11px;line-height:1.5}
+.money-story-journey{min-height:150px;justify-content:center;background:linear-gradient(140deg,#17243d,#203c60);border-color:#5275a8;color:#f2f6ff}
+.money-story-journey .money-story-title{font-size:20px}
+.money-story-journey .money-story-copy{color:#d0def2}
+.money-story-journey .money-story-foot{color:#aebfda}
 @media(max-width:350px){.money-story-reaction-options{grid-template-columns:1fr}.money-unmasked-section .money-stories-heading small{max-width:210px}}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
@@ -1242,6 +1256,28 @@ function homeRecentRow(x){
 const MONEY_STORY_REACTION_KEY='mmt12_money_unmasked_reactions_v1';
 function readMoneyStoryReactions(){try{return JSON.parse(localStorage.getItem(MONEY_STORY_REACTION_KEY)||'{}')||{}}catch(e){return {}}}
 function moneyStoryIdentity(story){const raw=[story.category||'',story.headline||'',story.foot||'',story.copy||''].join('|');let h=2166136261;for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619)}return 'discovery-'+(h>>>0).toString(36)}
+const MONEY_STORY_HISTORY_KEY='mmt12_money_unmasked_history_v1';
+function readMoneyStoryHistory(){try{return JSON.parse(localStorage.getItem(MONEY_STORY_HISTORY_KEY)||'{}')||{}}catch(e){return {}}}
+function saveMoneyStoryAsSeen(story){if(!story||!story.key)return;const history=readMoneyStoryHistory();history[story.key]={signal:Number(story.signal)||0,seenAt:new Date().toISOString(),once:!!story.once,title:String(story.title||'')};try{localStorage.setItem(MONEY_STORY_HISTORY_KEY,JSON.stringify(history))}catch(e){}}
+function moneyStoryGuidance(story){
+ const category=String(story.category||'').toLowerCase();
+ const guidance={
+  'money health':['A cash-flow gap can quietly consume the balance you already had. The goal is to make regular income cover regular life.',['Review the three largest flexible expenses.','Set a realistic weekly limit for one category.','Keep savings separate from money needed for bills.']],
+  'cigarettes':['Small repeat purchases can become a large annual cost. A gradual, realistic reduction is more useful than an unrealistic promise.',['Track each purchase for seven days without judging yourself.','Choose one practical reduction for next week.','Move the amount you avoid spending into savings.']],
+  'tea & coffee':['Frequent small purchases are easy to overlook because each one feels inexpensive.',['Notice which days or situations trigger extra purchases.','Choose a comfortable weekly amount.','Keep the habit you enjoy; reduce only the spend that feels unnecessary.']],
+  'food choices':['The comparison is about recorded category spending, not a judgement about what you should eat.',['Review the purchases behind the higher total.','Plan one or two convenient alternatives before busy days.','Compare again only after enough new records exist.']],
+  'fuel':['Fuel costs make more sense when viewed alongside distance and trip purpose.',['Group nearby errands when practical.','Record trip distance if you want a cost-per-kilometre comparison.','Compare like-for-like periods before concluding that usage changed.']],
+  'car rental':['Rental cost should be judged against the trips it enables and the full cost of alternatives.',['Add rental, fuel and tolls for the same trip period.','Compare with how often you actually need a car.','Avoid a buy-or-rent decision from one month of data alone.']],
+  'lottery':['Lottery spending is entertainment spending; past results do not improve the odds of a future draw.',['Set a fixed entertainment limit before buying.','Never increase spend to recover a previous loss.','If the limit is reached, pause purchases until the next period.']],
+  'trading':['Gross profit is not take-home profit. Process, charges and risk limits matter more than one result.',['Set a maximum loss before entering a trade.','Review net P&L after every charge.','Do not increase position size to recover a loss.']],
+  'unusual spending':['One unusually large entry may be a one-off, a planned purchase or a recording mistake. Context matters.',['Check the original transaction and its category.','Decide whether it is one-off or likely to recur.','If recurring, plan for it instead of treating it as a surprise.']],
+  'household':['Household spending is essential in part; the useful question is whether the pattern is predictable and manageable.',['Separate essentials from flexible purchases.','Identify one item that can be planned or bought less frequently.','Protect necessary spending rather than cutting blindly.']],
+  'shopping':['The aim is intentional spending, not avoiding every purchase.',['Pause before non-essential purchases.','Use a short list for planned shopping.','Compare the next period only when enough records are available.']]
+ };
+ const chosen=guidance[category]||['A useful discovery should lead to a practical choice, not pressure.',['Check the transactions behind this number.','Choose one small change you can sustain.','Review the result after recording enough new activity.']];
+ return {why:chosen[0],steps:chosen[1]};
+}
+function latestMoneyStoryReaction(category){const all=readMoneyStoryReactions();return Object.values(all).filter(x=>x&&x.category===category).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0]?.reaction||''}
 function renderMoneyStories(){
  const track=$('moneyStoriesTrack'),dots=$('moneyStoriesDots'),count=$('moneyStoriesCount');
  if(!track||!dots||!count)return;
@@ -1259,7 +1295,7 @@ function renderMoneyStories(){
  const categoryRecords=(list,re)=>list.filter(x=>matches(x.category,re));
  const fmt=n=>money(Number(n)||0);
  const stories=[];
- const add=(o)=>stories.push(o);
+ const add=(o)=>{o.key=o.key||('category-'+String(o.category||'discovery').toLowerCase().replace(/[^a-z0-9]+/g,'-'));stories.push(o)};
  const chart=(values)=>({values:values.map(v=>Number(v)||0),kind:'bars'});
  const weeklyCategory=(re)=>{const out=[0,0,0,0];current30.forEach(x=>{if(matches(x.category,re)){const age=Math.floor((now-new Date(x.date+'T12:00:00'))/86400000);const idx=Math.max(0,Math.min(3,3-Math.floor(age/7)));out[idx]+=Number(x.amount)||0}});return out};
  const trendStory=(name,emoji,re,tone,upCopy,downCopy)=>{
@@ -1273,7 +1309,7 @@ function renderMoneyStories(){
   let title,copy,headline;
   if(isWin){headline=fmt(compareBase-compareNow)+' less';title='A little progress, with real impact';copy=downCopy||'Your recorded spending is lower. Keep the change that feels sustainable.'}
   else{headline=fmt(amount);title=upCopy||'A small habit worth noticing';copy=cur.length+' recorded purchases in the last 30 days. Small spends can add up.'}
-  add({category:name,emoji,tone,headline,title,copy,foot:isWin?'Compared with the '+period+'.':'Last 30 days · Recorded expenses',graph:chart(weeklyCategory(re)),win:isWin});
+  add({category:name,emoji,tone,headline,title,copy,signal:amount,minChange:250,changeRatio:.25,foot:isWin?'Compared with the '+period+'.':'Last 30 days · Recorded expenses',graph:chart(weeklyCategory(re)),win:isWin});
  };
  // 1. Overall position: same all-time basis as the four headline figures; Lottery and Trading remain separate from core cash flow.
  const t=totals(),core=t.inc-t.exp-t.sav;
@@ -1298,7 +1334,7 @@ function renderMoneyStories(){
   const healthMetrics=[];
   healthMetrics.push(['Expenses / Income',expenseRate===null?'—':Math.round(expenseRate)+'%','text','expense']);
   healthMetrics.push(['Savings / Income',savingsRate===null?'—':Math.round(savingsRate)+'%','text',t.sav>0?'positive':t.sav===0?'zero':'expense']);
-  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,preserveCopy:true,foot:'Percentages are based on all recorded income. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
+  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,preserveCopy:true,signal:expenseRate===null?core:expenseRate,minChange:5,foot:'Percentages are based on all recorded income. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
   add(el);
  }
  // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
@@ -1306,7 +1342,7 @@ function renderMoneyStories(){
  const cigaretteRecords=categoryRecords(current30,cigaretteRe),cigaretteAmount=sum(cigaretteRecords);
  if(cigaretteRecords.length){
   const monthlyCigarette=cigaretteAmount,annualCigarette=monthlyCigarette*12,tenYearCigarette=annualCigarette*10;
-  add({category:'Cigarettes',emoji:'🚬',tone:'health',headline:fmt(monthlyCigarette),title:'Your wallet is getting smoked too 😅',copy:'Cutting down can leave more money in your pocket—and move your health in a better direction. Even one less can be a start.',foot:'At this pace · 30 days: '+fmt(monthlyCigarette)+' · 1 year: '+fmt(annualCigarette)+' · 10 years: '+fmt(tenYearCigarette),graph:chart(weeklyCategory(cigaretteRe))});
+  add({category:'Cigarettes',emoji:'🚬',tone:'health',headline:fmt(monthlyCigarette),title:'Your wallet is getting smoked too 😅',copy:'Cutting down can leave more money in your pocket—and move your health in a better direction. Even one less can be a start.',signal:monthlyCigarette,minChange:250,changeRatio:.2,foot:'At this pace · 30 days: '+fmt(monthlyCigarette)+' · 1 year: '+fmt(annualCigarette)+' · 10 years: '+fmt(tenYearCigarette),graph:chart(weeklyCategory(cigaretteRe))});
  }
  // Tea / coffee is useful only when there is enough activity to tell a story.
  const teaRe=/tea|coffee|চা|কফি/i;
@@ -1316,7 +1352,7 @@ function renderMoneyStories(){
  const fast=categorySum(current30,fastRe),good=categorySum(current30,goodRe);
  if(fast>0&&good>0){
   const ratio=fast/good,high=fast>good;
-  add({category:'Food choices',emoji:'🍔',tone:'food',headline:high?(ratio.toFixed(1).replace(/\.0$/,'')+'× more'):'Nearly balanced',title:high?'Convenience is taking the bigger share':'Your food spending is more balanced',copy:high?'Fast food costs '+ratio.toFixed(1).replace(/\.0$/,'')+'× your good-food spend. Worth a second thought?':'Good food is keeping pace with convenience food. A balance worth keeping.',foot:'Last 30 days · Fast food '+fmt(fast)+' · Good food '+fmt(good)+'.',graph:chart([categorySum(current30.filter(x=>x.date>=key(shift(now,-6))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-6))&&x.date>=key(shift(now,-13))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-13))&&x.date>=key(shift(now,-20))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-20))),fastRe)])});
+  add({category:'Food choices',emoji:'🍔',tone:'food',headline:high?(ratio.toFixed(1).replace(/\.0$/,'')+'× more'):'Nearly balanced',title:high?'Convenience is taking the bigger share':'Your food spending is more balanced',copy:high?'Fast food costs '+ratio.toFixed(1).replace(/\.0$/,'')+'× your good-food spend. Worth a second thought?':'Good food is keeping pace with convenience food. A balance worth keeping.',signal:ratio,minChange:.25,changeRatio:.25,foot:'Last 30 days · Fast food '+fmt(fast)+' · Good food '+fmt(good)+'.',graph:chart([categorySum(current30.filter(x=>x.date>=key(shift(now,-6))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-6))&&x.date>=key(shift(now,-13))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-13))&&x.date>=key(shift(now,-20))),fastRe),categorySum(current30.filter(x=>x.date<key(shift(now,-20))),fastRe)])});
  }
  // 4–5. Fuel and car rental.
  trendStory('Fuel','⛽',/fuel|petrol|diesel|জ্বালানি/i,'travel','Fuel spending is adding up','A lower fuel bill can be good for your wallet. If it reflects less fuel used, it may also mean fewer emissions.');
@@ -1326,7 +1362,7 @@ function renderMoneyStories(){
  if(lottery.length){
   const spend=sum(lottery.map(x=>({amount:x.amount}))),prizes=sum(lottery.map(x=>({amount:x.result==='Won'?x.prize:0}))),net=prizes-spend;
   const weekly=[0,0,0,0];lottery.forEach(x=>{const age=Math.floor((now-new Date(x.date+'T12:00:00'))/86400000),idx=Math.max(0,Math.min(3,3-Math.floor(age/7)));weekly[idx]+=Number(x.amount)||0});
-  add({category:'Lottery',emoji:'🎟️',tone:'lottery',headline:fmt(net),title:net>=0?'Prizes exceeded ticket spend':'Hope has a price tag',copy:'Tickets '+fmt(spend)+' · Prizes '+fmt(prizes)+'. Net result: '+(net>=0?'+':'')+fmt(net)+'.',foot:'Last 30 days · Past results do not predict future draws.',graph:chart(weekly),compareBars:[['Ticket spent',spend],['Winning amount',prizes]],metrics:[['Tickets',spend],['Prizes',prizes],['Net',net]]});
+  add({category:'Lottery',emoji:'🎟️',tone:'lottery',headline:fmt(net),title:net>=0?'Prizes exceeded ticket spend':'Hope has a price tag',copy:'Tickets '+fmt(spend)+' · Prizes '+fmt(prizes)+'. Net result: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Past results do not predict future draws.',graph:chart(weekly),compareBars:[['Ticket spent',spend],['Winning amount',prizes]],metrics:[['Tickets',spend],['Prizes',prizes],['Net',net]]});
  }
  // 7. Trading: closed positions only; gross P/L, charges and net are shown separately.
  const closedTrades=(db.trades||[]).filter(x=>x.closed);
@@ -1335,18 +1371,22 @@ function renderMoneyStories(){
  if(datedTrades.length){
   const gross=sum(datedTrades.map(x=>({amount:x.gross}))),charges=sum(datedTrades.map(x=>({amount:x.charges}))),net=gross-charges;
   const monthly=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');monthly.push(closedTrades.filter(x=>tradeDate(x).slice(0,7)===k).reduce((a,x)=>a+(Number(x.gross)||0)-(Number(x.charges)||0),0))}
-  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(monthly),compareBars:[['Gross P&L',gross],['Charges',charges]],metrics:[['Gross P&L',gross],['Charges',charges],['Net P&L',net]]});
+  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(monthly),compareBars:[['Gross P&L',gross],['Charges',charges]],metrics:[['Gross P&L',gross],['Charges',charges],['Net P&L',net]]});
  }
  // 8. Unusual individual transactions, compared with the user's own category history.
  const older=allExpenses.filter(x=>x.date>=key(start90)&&x.date<key(start30));
  const byCategory=new Map();older.forEach(x=>{const k=String(x.category||'Other').toLowerCase();if(!byCategory.has(k))byCategory.set(k,[]);byCategory.get(k).push(Number(x.amount)||0)});
  const unusual=current30.map(x=>{const vals=byCategory.get(String(x.category||'Other').toLowerCase())||[];if(vals.length<4)return null;const sorted=[...vals].sort((a,b)=>a-b),median=sorted[Math.floor(sorted.length/2)];return median>0&&Number(x.amount)>=Math.max(1000,median*3)?{x,median}:null}).filter(Boolean).sort((a,b)=>Number(b.x.amount)-Number(a.x.amount)).slice(0,3);
- unusual.forEach(({x,median})=>add({category:'Unusual spending',emoji:'⚠️',tone:'alert',headline:fmt(x.amount),title:'This purchase stands out',copy:x.category+' was much higher than your usual '+x.category+' entries. Check whether it was expected.',foot:'Recorded '+x.date+' · About '+(Number(x.amount)/median).toFixed(1)+'× your earlier typical entry.'}));
+ unusual.forEach(({x,median})=>add({key:'unusual-'+String(x.id||[x.date,x.category,x.amount].join('-')).replace(/[^a-zA-Z0-9-]/g,''),once:true,category:'Unusual spending',emoji:'⚠️',tone:'alert',headline:fmt(x.amount),title:'This purchase stands out',copy:x.category+' was much higher than your usual '+x.category+' entries. Check whether it was expected.',signal:Number(x.amount),foot:'Recorded '+x.date+' · About '+(Number(x.amount)/median).toFixed(1)+'× your earlier typical entry.'}));
  // Also surface other categories only when the same category shows a clear positive or negative movement.
  const requested=[['Household','🛒',/household|grocery|groceries|মুদিখানা/i,'home'],['Shopping','🛍️',/shopping|clothing|apparel|কাপড়/i,'shopping']];
  requested.forEach(([name,emoji,re,tone])=>{if(categoryRecords(current30,re).length>=2||categoryRecords(previous30,re).length>=2)trendStory(name,emoji,re,tone,name+' spending is adding up','Your recorded spending is lower. Keep what works, without cutting what you need.')});
- // Keep discovery wording stable. A new calendar month alone must not manufacture a fresh story.
- if(!stories.length){track.innerHTML='<div class="money-story-empty">Your stories will appear as your records reveal useful patterns.</div>';dots.replaceChildren();count.textContent='No stories yet';return}
+ // Only surface a repeat when the underlying signal has materially changed. A new month alone is not a reason to repeat a story.
+ const priorHistory=readMoneyStoryHistory();
+ const freshStories=stories.filter(story=>{const prior=priorHistory[story.key];if(!prior)return true;if(story.once||prior.once)return false;const current=Number(story.signal),previous=Number(prior.signal);if(!Number.isFinite(current)||!Number.isFinite(previous))return false;const minimum=Number(story.minChange)||100,ratio=Number(story.changeRatio)||.2;return Math.abs(current-previous)>=Math.max(minimum,Math.abs(previous)*ratio)});
+ stories.splice(0,stories.length,...freshStories);
+ // Keep the overall money-health picture first; then prioritise categories where the user previously asked for help or improvement.
+ stories.sort((a,b)=>{if(a.category==='Money health')return -1;if(b.category==='Money health')return 1;const rank=v=>({how:4,improve:3,noticed:2,true:1}[latestMoneyStoryReaction(v.category)]||0);return rank(b)-rank(a)});
  track.replaceChildren();dots.replaceChildren();
  // A dedicated, non-financial welcome card introduces the discovery journey.
  const intro=document.createElement('article');
@@ -1359,10 +1399,12 @@ function renderMoneyStories(){
  const introCopy=document.createElement('p');introCopy.className='money-intro-copy';introCopy.textContent='Every number has a story. Every habit leaves a clue. Swipe to discover what your money is telling you.';
  const introHint=document.createElement('div');introHint.className='money-intro-hint';introHint.innerHTML='<span>YOUR MONEY INTELLIGENCE</span><b>Swipe to begin <span aria-hidden="true">→</span></b>';
  intro.append(introGlow,introIcon,introEyebrow,introTitle,introCopy,introHint);track.append(intro);
+ const exploredCount=Object.keys(priorHistory).length;
+ if(!stories.length){const journey=document.createElement('article');journey.className='money-story-card money-story-journey';const eyebrow=document.createElement('div');eyebrow.className='money-story-label';eyebrow.textContent='YOUR MONEY JOURNEY';const journeyTitle=document.createElement('div');journeyTitle.className='money-story-title';journeyTitle.textContent=exploredCount?'Your next discovery is still taking shape':'Your story starts with your records';const journeyCopy=document.createElement('p');journeyCopy.className='money-story-copy';journeyCopy.textContent=exploredCount?'You have explored '+exploredCount+' meaningful '+(exploredCount===1?'discovery':'discoveries')+'. There is no new pattern worth repeating right now. Keep recording; the next insight will appear when the numbers genuinely change.':'As you record income, expenses, savings and extra activity, useful patterns will emerge. We will not invent a story just to fill this space.';const journeyFoot=document.createElement('div');journeyFoot.className='money-story-foot';journeyFoot.textContent='No recycled observations. No made-up lessons. Just evidence, when it matters.';journey.append(eyebrow,journeyTitle,journeyCopy,journeyFoot);track.append(journey);const journeyDot=document.createElement('span');dots.append(journeyDot)}
  const introDot=document.createElement('span');introDot.className='active';dots.append(introDot);
  const toneClasses=['health','pressure','food','travel','rental','lottery','trading','alert','home','shopping','warm'];
  stories.forEach((story,i)=>{
-  const card=document.createElement('article');card.className='money-story-card tone-'+(toneClasses.includes(story.tone)?story.tone:'insight')+(story.category==='Money health'?' money-story-health':'');
+  const card=document.createElement('article');card.className='money-story-card tone-'+(toneClasses.includes(story.tone)?story.tone:'insight')+(story.category==='Money health'?' money-story-health':'');card.dataset.storyKey=story.key;
   const top=document.createElement('div');top.className='money-story-top';
   const emoji=document.createElement('span');emoji.className='money-story-emoji';emoji.textContent=story.emoji||'💡';
   const label=document.createElement('span');label.className='money-story-label';label.textContent=story.win?'Small win':story.category==='Money health'?'MONEY HEALTH':story.category==='Unusual spending'?'WORTH A LOOK':story.category.toUpperCase();
@@ -1391,18 +1433,23 @@ function renderMoneyStories(){
   if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';if(story.metricsColumns)metrics.style.gridTemplateColumns='repeat('+story.metricsColumns+',minmax(0,1fr))';story.metrics.forEach(([label,value,format])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');if(arguments.length){};small.textContent=label;b.textContent=format==='text'?String(value):fmt(value);const tone=story.metrics[metrics.children.length]?.[3];if(tone)cell.classList.add('is-'+tone);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
   if(story.graph&&story.graph.values.length){const graph=document.createElement('div');graph.className='money-story-graph';graph.setAttribute('aria-label','Actual spending trend');const max=Math.max(1,...story.graph.values.map(v=>Math.abs(v)));story.graph.values.forEach(v=>{const bar=document.createElement('span');bar.style.height=Math.max(3,Math.round(Math.abs(v)/max*14))+'px';bar.className=v<0?'is-negative':'is-positive';bar.title=fmt(v);graph.append(bar)});card.append(graph)}
   const foot=document.createElement('div');foot.className='money-story-foot';foot.textContent=story.foot||'Based on recorded data.';card.append(foot);
+  const guidance=moneyStoryGuidance(story),actionWrap=document.createElement('details');actionWrap.className='money-story-guidance';
+  const actionSummary=document.createElement('summary');actionSummary.textContent='Turn this discovery into a move';actionWrap.append(actionSummary);
+  const actionBody=document.createElement('div');actionBody.className='money-story-guidance-body';
+  const whyBox=document.createElement('div'),whyLabel=document.createElement('small'),whyText=document.createElement('p');whyLabel.textContent='WHY IT MATTERS';whyText.textContent=guidance.why;whyBox.append(whyLabel,whyText);
+  const stepsBox=document.createElement('div'),stepsLabel=document.createElement('small'),stepsList=document.createElement('ul');stepsLabel.textContent='A PRACTICAL NEXT MOVE';guidance.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;stepsList.append(li)});stepsBox.append(stepsLabel,stepsList);actionBody.append(whyBox,stepsBox);actionWrap.append(actionBody);card.append(actionWrap);
   const reactionWrap=document.createElement('details');reactionWrap.className='money-story-reactions';
   const reactionSummary=document.createElement('summary');reactionSummary.textContent='React to this discovery';reactionWrap.append(reactionSummary);
   const reactionOptions=[['noticed','I never noticed this'],['true','That’s absolutely true'],['improve','I want to improve this'],['how','Show me how']];
   const identity=moneyStoryIdentity(story),savedReactions=readMoneyStoryReactions(),savedReaction=savedReactions[identity]?.reaction||'';
   const reactionButtons=document.createElement('div');reactionButtons.className='money-story-reaction-options';
-  const reactionStatus=document.createElement('small');reactionStatus.className='money-story-reaction-status';reactionStatus.textContent=savedReaction?'Your reaction is saved on this device.':'Your response helps shape future discoveries.';
-  reactionOptions.forEach(([value,labelText])=>{const button=document.createElement('button');button.type='button';button.className='money-story-reaction'+(savedReaction===value?' is-selected':'');button.textContent=labelText;button.setAttribute('aria-pressed',String(savedReaction===value));button.addEventListener('click',()=>{const current=readMoneyStoryReactions();current[identity]={reaction:value,category:story.category||'',updatedAt:new Date().toISOString()};try{localStorage.setItem(MONEY_STORY_REACTION_KEY,JSON.stringify(current));}catch(e){}reactionButtons.querySelectorAll('button').forEach(b=>{const selected=b===button;b.classList.toggle('is-selected',selected);b.setAttribute('aria-pressed',String(selected))});reactionStatus.textContent='Reaction saved on this device.';});reactionButtons.append(button)});
+  const reactionStatus=document.createElement('small');reactionStatus.className='money-story-reaction-status';reactionStatus.textContent=savedReaction==='how'?'We will prioritise practical guidance for this kind of discovery.':savedReaction==='improve'?'We will look for progress in this area, not repeat the same observation.':savedReaction==='true'?'Understood. We will watch for a meaningful change before bringing this up again.':savedReaction==='noticed'?'We will remember that this kind of insight was useful.':'Your response helps shape future discoveries.';
+  reactionOptions.forEach(([value,labelText])=>{const button=document.createElement('button');button.type='button';button.className='money-story-reaction'+(savedReaction===value?' is-selected':'');button.textContent=labelText;button.setAttribute('aria-pressed',String(savedReaction===value));button.addEventListener('click',()=>{const current=readMoneyStoryReactions();current[identity]={reaction:value,category:story.category||'',updatedAt:new Date().toISOString()};try{localStorage.setItem(MONEY_STORY_REACTION_KEY,JSON.stringify(current));}catch(e){}reactionButtons.querySelectorAll('button').forEach(b=>{const selected=b===button;b.classList.toggle('is-selected',selected);b.setAttribute('aria-pressed',String(selected))});reactionStatus.textContent=value==='how'?'Here is a practical way to act on this discovery.':value==='improve'?'We will look for progress here and avoid repeating the same observation.':value==='true'?'Understood. We will wait for a meaningful change before revisiting this.':'We will use this feedback to shape which discoveries feel useful.';if(value==='how'||value==='improve')actionWrap.open=true;saveMoneyStoryAsSeen(story);});reactionButtons.append(button)});
   reactionWrap.append(reactionButtons,reactionStatus);card.append(reactionWrap);track.append(card);
   const dot=document.createElement('span');dots.append(dot);
  });
- count.textContent=stories.length+' '+(stories.length===1?'story':'stories')+' + intro';
- track.onscroll=()=>{const first=track.querySelector('.money-story-card');if(!first)return;const idx=Math.max(0,Math.min(stories.length,Math.round(track.scrollLeft/first.getBoundingClientRect().width)));[...dots.children].forEach((d,i)=>d.classList.toggle('active',i===idx))};
+ count.textContent=stories.length?stories.length+' new '+(stories.length===1?'discovery':'discoveries')+(exploredCount?' · '+exploredCount+' explored':''):'No new discoveries'+(exploredCount?' · '+exploredCount+' explored':'');
+ track.onscroll=()=>{const first=track.querySelector('.money-story-card');if(!first)return;const idx=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/first.getBoundingClientRect().width)));[...dots.children].forEach((d,i)=>d.classList.toggle('active',i===idx));const active=track.children[idx];if(active?.dataset?.storyKey){const story=stories.find(x=>x.key===active.dataset.storyKey);if(story)saveMoneyStoryAsSeen(story)}};
 }
 function clearHistoryFilters(){$('filter').value='all';$('historySearch').value='';$('historyFrom').value='';$('historyTo').value='';render()}
 
