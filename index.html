@@ -2109,6 +2109,7 @@ document.querySelectorAll('.home-breakdown-tile').forEach(tile=>{
 });
 
 const MONEY_UNMASKED_REACTION_KEY='mmt12_money_unmasked_reactions_v1';
+let moneyUnmaskedObserver=null;
 const MONEY_UNMASKED_HISTORY_KEY='mmt12_money_unmasked_history_v1';
 function readMoneyUnmaskedStore(key){try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch(e){return {}}}
 function renderMoneyUnmasked(t){
@@ -2152,6 +2153,7 @@ function renderMoneyUnmasked(t){
  // Prioritise discoveries the user has asked to understand or improve.
  const rank={how:4,improve:3,noticed:2,true:1};
  candidates.sort((a,b)=>(rank[reactions[b.key]?.reaction]||0)-(rank[reactions[a.key]?.reaction]||0));
+ if(moneyUnmaskedObserver){moneyUnmaskedObserver.disconnect();moneyUnmaskedObserver=null;}
  host.replaceChildren();
  if(!candidates.length){
   const empty=document.createElement('div');empty.className='money-unmasked-empty';
@@ -2178,6 +2180,7 @@ function renderMoneyUnmasked(t){
   const status=document.createElement('small');status.className='money-story-reaction-status';status.textContent=saved==='how'?'Practical guidance is ready whenever you need it.':saved==='improve'?'We will look for meaningful progress in this area.':saved==='true'?'We will wait for a meaningful change before revisiting this.':saved==='noticed'?'We will remember that this discovery caught your attention.':'Your response helps shape future discoveries.';
   options.forEach(([value,text])=>{const button=document.createElement('button');button.type='button';button.className='money-story-reaction'+(saved===value?' is-selected':'');button.textContent=text;button.setAttribute('aria-pressed',String(saved===value));button.addEventListener('click',()=>{const nextReactions=readMoneyUnmaskedStore(MONEY_UNMASKED_REACTION_KEY);nextReactions[item.key]={reaction:value,updatedAt:new Date().toISOString()};try{localStorage.setItem(MONEY_UNMASKED_REACTION_KEY,JSON.stringify(nextReactions));}catch(e){}buttons.querySelectorAll('button').forEach(b=>{const selected=b===button;b.classList.toggle('is-selected',selected);b.setAttribute('aria-pressed',String(selected))});status.textContent=value==='how'?'Use the practical next move above as your starting point.':value==='improve'?'We will look for meaningful progress in this area.':value==='true'?'We will wait for a meaningful change before revisiting this.':'We will remember that this discovery caught your attention.';const nextHistory=readMoneyUnmaskedStore(MONEY_UNMASKED_HISTORY_KEY);nextHistory[item.key]={signal:item.signal,seenAt:new Date().toISOString()};try{localStorage.setItem(MONEY_UNMASKED_HISTORY_KEY,JSON.stringify(nextHistory));}catch(e){};});buttons.append(button)});
   reactionWrap.append(buttons,status);card.append(reactionWrap);host.append(card);
+  if('IntersectionObserver' in window){if(!moneyUnmaskedObserver)moneyUnmaskedObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>=.55){const key=entry.target.dataset.discoveryKey,item=candidates.find(x=>x.key===key);if(item){const seen=readMoneyUnmaskedStore(MONEY_UNMASKED_HISTORY_KEY);seen[key]={signal:item.signal,seenAt:new Date().toISOString()};try{localStorage.setItem(MONEY_UNMASKED_HISTORY_KEY,JSON.stringify(seen));}catch(e){}}moneyUnmaskedObserver.unobserve(entry.target);}});},{threshold:[.55]});moneyUnmaskedObserver.observe(card);}
  });
  count.textContent=candidates.length+' new '+(candidates.length===1?'discovery':'discoveries')+' · '+Object.keys(history).length+' explored';
 }
