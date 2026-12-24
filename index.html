@@ -1283,10 +1283,10 @@ function homeRecentRow(x){
  const del=document.createElement('button');del.type='button';del.textContent='Delete';del.className='home-row-delete';del.onclick=()=>{menu.open=false;remove(x.type,x.id)};
  panel.append(edit,del);menu.append(trigger,panel);actionArea.append(menu);return item;
 }
-const MONEY_STORY_REACTION_KEY='mmt12_money_unmasked_reactions_v1';
+const MONEY_STORY_REACTION_KEY='mmt12_uncover_money_story_reactions_v1';
 function readMoneyStoryReactions(){try{return JSON.parse(localStorage.getItem(MONEY_STORY_REACTION_KEY)||'{}')||{}}catch(e){return {}}}
 function moneyStoryIdentity(story){const raw=[story.category||'',story.headline||'',story.foot||'',story.copy||''].join('|');let h=2166136261;for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619)}return 'discovery-'+(h>>>0).toString(36)}
-const MONEY_STORY_HISTORY_KEY='mmt12_money_unmasked_history_v1';
+const MONEY_STORY_HISTORY_KEY='mmt12_uncover_money_story_history_v1';
 function readMoneyStoryHistory(){try{return JSON.parse(localStorage.getItem(MONEY_STORY_HISTORY_KEY)||'{}')||{}}catch(e){return {}}}
 function saveMoneyStoryAsSeen(story){if(!story||!story.key)return;const history=readMoneyStoryHistory();history[story.key]={signal:Number(story.signal)||0,seenAt:new Date().toISOString(),once:!!story.once,title:String(story.title||'')};try{localStorage.setItem(MONEY_STORY_HISTORY_KEY,JSON.stringify(history))}catch(e){}}
 function moneyStoryGuidance(story){
@@ -1432,20 +1432,8 @@ function renderMoneyStories(){
  // Keep the overall money-health picture first; then prioritise categories where the user previously asked for help or improvement.
  stories.sort((a,b)=>{if(a.category==='Money health')return -1;if(b.category==='Money health')return 1;const rank=v=>({how:4,improve:3,noticed:2,true:1}[latestMoneyStoryReaction(v.category)]||0);return rank(b)-rank(a)});
  track.replaceChildren();dots.replaceChildren();
- // A dedicated, non-financial welcome card introduces the discovery journey.
- const intro=document.createElement('article');
- intro.className='money-story-card money-story-intro';
- intro.setAttribute('aria-label','Introduction to Money Intelligence');
- const introGlow=document.createElement('div');introGlow.className='money-intro-orbit';
- const introIcon=document.createElement('div');introIcon.className='money-intro-icon';introIcon.textContent='✦';
- const introEyebrow=document.createElement('div');introEyebrow.className='money-intro-eyebrow';introEyebrow.textContent='A LITTLE MORE CLARITY';
- const introTitle=document.createElement('div');introTitle.className='money-intro-title';introTitle.textContent='Uncover Your Money';
- const introCopy=document.createElement('p');introCopy.className='money-intro-copy';introCopy.textContent='Every number has a story. Every habit leaves a clue. Swipe to discover what your money is telling you.';
- const introHint=document.createElement('div');introHint.className='money-intro-hint';introHint.innerHTML='<span>YOUR MONEY INTELLIGENCE</span><b>Swipe to begin <span aria-hidden="true">→</span></b>';
- intro.append(introGlow,introIcon,introEyebrow,introTitle,introCopy,introHint);track.append(intro);
  const exploredCount=Object.keys(priorHistory).length;
  if(!stories.length){const journey=document.createElement('article');journey.className='money-story-card money-story-journey';const eyebrow=document.createElement('div');eyebrow.className='money-story-label';eyebrow.textContent='YOUR MONEY JOURNEY';const journeyTitle=document.createElement('div');journeyTitle.className='money-story-title';journeyTitle.textContent=exploredCount?'Your next discovery is still taking shape':'Your story starts with your records';const journeyCopy=document.createElement('p');journeyCopy.className='money-story-copy';journeyCopy.textContent=exploredCount?'You have explored '+exploredCount+' meaningful '+(exploredCount===1?'discovery':'discoveries')+'. There is no new pattern worth repeating right now. Keep recording; the next insight will appear when the numbers genuinely change.':'As you record income, expenses, savings and extra activity, useful patterns will emerge. We will not invent a story just to fill this space.';const journeyFoot=document.createElement('div');journeyFoot.className='money-story-foot';journeyFoot.textContent='No recycled observations. No made-up lessons. Just evidence, when it matters.';journey.append(eyebrow,journeyTitle,journeyCopy,journeyFoot);track.append(journey);const journeyDot=document.createElement('span');dots.append(journeyDot)}
- const introDot=document.createElement('span');introDot.className='active';dots.append(introDot);
  const toneClasses=['health','pressure','food','travel','rental','lottery','trading','alert','home','shopping','warm'];
  stories.forEach((story,i)=>{
   const card=document.createElement('article');card.className='money-story-card tone-'+(toneClasses.includes(story.tone)?story.tone:'insight')+(story.category==='Money health'?' money-story-health':'');card.dataset.storyKey=story.key;
