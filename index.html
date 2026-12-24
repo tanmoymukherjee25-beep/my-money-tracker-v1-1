@@ -1261,7 +1261,21 @@ function renderMoneyStories(){
   else if(core<0){status='🔴';statusText='Spending is ahead of income';tone='pressure'}
   else if(core>0&&t.sav>0){status='🟢';statusText='Core cash flow is positive';tone='health'}
   else if(core>0){status='🟡';statusText='Room to build savings'}
-  const el={category:'Money health',emoji:status, tone, headline:statusText,title:'Your money at a glance',copy:'Income '+fmt(t.inc)+' · Expenses '+fmt(t.exp)+' · Savings '+fmt(t.sav)+'. Additional P&L: '+fmt(t.l+t.tr)+'.',foot:'All recorded entries · Core cash flow excludes Lottery and Trading.',metrics:[['Income',t.inc],['Expenses',t.exp],['Savings',t.sav],['Add P&L',t.l+t.tr]]};
+  const expenseRate=t.inc>0?(t.exp/t.inc)*100:null,savingsRate=t.inc>0?(t.sav/t.inc)*100:null;
+  let healthTitle='Your money at a glance',healthCopy='Record income to understand how much goes towards expenses and savings.';
+  if(expenseRate!==null&&expenseRate>100){
+   healthTitle='Your money needs breathing room';
+   healthCopy='Your expenses are '+Math.round(expenseRate-100)+'% above what you earned. That pressure is leaning on the financial cushion you have built. Give it room to recover.';
+  }else if(expenseRate!==null){
+   healthTitle='You are living within your income';
+   healthCopy='Your expenses use '+Math.round(expenseRate)+'% of your income. Keep protecting the breathing room you have created.';
+  }
+  const healthMetrics=[];
+  if(expenseRate!==null)healthMetrics.push(['Expenses / Income',Math.round(expenseRate)+'%','text']);
+  else healthMetrics.push(['Expenses / Income','—','text']);
+  if(savingsRate!==null)healthMetrics.push(['Savings / Income',Math.round(savingsRate)+'%','text']);
+  else healthMetrics.push(['Savings / Income','—','text']);
+  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,foot:'Percentages are based on all recorded income. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
   add(el);
  }
  // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
@@ -1316,7 +1330,7 @@ function renderMoneyStories(){
   const title=document.createElement('div');title.className='money-story-title';title.textContent=story.title||'';
   const copy=document.createElement('p');copy.className='money-story-copy';copy.textContent=story.copy||'';
   card.append(top,amount,title,copy);
-  if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';story.metrics.forEach(([label,value])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=fmt(value);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
+  if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';if(story.metricsColumns)metrics.style.gridTemplateColumns='repeat('+story.metricsColumns+',minmax(0,1fr))';story.metrics.forEach(([label,value,format])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=format==='text'?String(value):fmt(value);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
   if(story.graph&&story.graph.values.length){const graph=document.createElement('div');graph.className='money-story-graph';graph.setAttribute('aria-label','Actual spending trend');const max=Math.max(1,...story.graph.values.map(v=>Math.abs(v)));story.graph.values.forEach(v=>{const bar=document.createElement('span');bar.style.height=Math.max(3,Math.round(Math.abs(v)/max*14))+'px';bar.className=v<0?'is-negative':'is-positive';bar.title=fmt(v);graph.append(bar)});card.append(graph)}
   const foot=document.createElement('div');foot.className='money-story-foot';foot.textContent=story.foot||'Based on recorded data.';card.append(foot);track.append(card);
   const dot=document.createElement('span');if(i===0)dot.className='active';dots.append(dot);
