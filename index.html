@@ -833,6 +833,30 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
  #moneyIntelligence .mi-story p{grid-column:2!important;grid-row:1 / span 2!important;font-size:10px!important;line-height:1.4!important}
 }
 
+
+/* Money Stories: compact editorial cards with meaningful category tones */
+.money-stories-track{align-items:stretch;padding:1px 0 4px}
+.money-story-card{min-height:252px;height:252px;padding:18px;gap:0;border-radius:22px;justify-content:flex-start;background:linear-gradient(145deg,#17243a,#1b2b45);border-color:#2c3b55}
+.money-story-top{gap:12px;margin-bottom:16px}
+.money-story-emoji{width:46px;height:46px;flex-basis:46px;border-radius:16px;background:rgba(255,255,255,.09);font-size:26px}
+.money-story-label{font-size:10px;letter-spacing:.12em}
+.money-story-amount{font-size:29px;line-height:1.08;letter-spacing:-.045em;margin:0 0 13px;overflow-wrap:anywhere}
+.money-story-title{font-size:18px;line-height:1.2;margin:0 0 10px}
+.money-story-copy{font-size:13px;line-height:1.42;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.money-story-foot{font-size:10px;line-height:1.3;margin-top:auto;padding-top:12px}
+.money-story-card.tone-win{background:linear-gradient(145deg,#102e2c,#143b38);border-color:#28675e}
+.money-story-card.tone-health{background:linear-gradient(145deg,#332332,#382b38);border-color:#765064}
+.money-story-card.tone-food{background:linear-gradient(145deg,#302b20,#3b3324);border-color:#75603a}
+.money-story-card.tone-travel{background:linear-gradient(145deg,#172e3a,#1b3a48);border-color:#326477}
+.money-story-card.tone-home{background:linear-gradient(145deg,#252743,#2d3153);border-color:#555b91}
+.money-story-card.tone-insight{background:linear-gradient(145deg,#202b43,#263858);border-color:#465d87}
+.money-story-card.tone-win .money-story-amount{color:#7ce0b4}
+.money-story-card.tone-health .money-story-amount{color:#f2a8c2}
+.money-story-card.tone-food .money-story-amount{color:#ffd18a}
+.money-story-card.tone-travel .money-story-amount{color:#8bd8ee}
+.money-story-card.tone-home .money-story-amount{color:#c2baff}
+.money-story-card.tone-insight .money-story-amount{color:#a9c5ff}
+@media(max-width:380px){.money-story-card{height:244px;min-height:244px;padding:16px}.money-story-amount{font-size:27px}.money-story-title{font-size:17px}}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
@@ -1183,7 +1207,7 @@ function renderMoneyStories(){
  const goodFood=[...last30].filter(([k])=>/good.?food|home.?food|healthy.?food/i.test(k)).reduce((a,[,v])=>a+v.amount,0);
  if(fastFood>0&&goodFood>0){
   const ratio=fastFood/goodFood;
-  stories.push({category:'Food choices',emoji:'🍔',amountLabel:ratio>=1.05?(ratio.toFixed(1).replace(/\.0$/,'')+'× more'):'Nearly balanced',title:ratio>=1.05?'Convenience is costing more':'Your food spend is more balanced',copy:'Fast Food '+money(fastFood)+' · Good Food '+money(goodFood)+'. '+(ratio>=1.05?'That is '+ratio.toFixed(1).replace(/\\.0$/,'')+'× your good-food spend.':'Your food spending is fairly balanced.'),foot:'Last 30 days · Recorded expenses',isWin:false,comparison:true});
+  stories.push({category:'Food choices',emoji:'🍔',amountLabel:ratio>=1.05?(ratio.toFixed(1).replace(/\.0$/,'')+'× more'):'Nearly balanced',title:ratio>=1.05?'Convenience is costing more':'Your food spend is more balanced',copy:ratio>=1.05?'Fast food is '+ratio.toFixed(1).replace(/\.0$/,'')+'× your good-food spend.':'Your food spending is nearly balanced.',foot:'Last 30 days · Recorded expenses',isWin:false,comparison:true});
  }
  [...categories].map(category=>({category,current:last30.get(category)||{amount:0,count:0},previous:prev30.get(category)||{amount:0,count:0},week:last7.get(category)||{amount:0,count:0},weekBefore:prev7.get(category)||{amount:0,count:0}}))
  .sort((a,b)=>b.current.amount-a.current.amount||b.previous.amount-a.previous.amount)
@@ -1196,33 +1220,33 @@ function renderMoneyStories(){
   else if(v.previous.amount>0&&v.previous.amount-v.current.amount>=50&&v.current.amount<v.previous.amount*.95){isWin=true;delta=v.previous.amount-v.current.amount;period='previous 30 days'}
   if(isWin){
    const key=v.category.toLowerCase();
-   let title='A little progress worth noticing',copy='You spent '+money(delta)+' less on '+v.category+' than in the '+period+'. That is a positive change in your recorded spending.';
+   let title='A little progress worth noticing',copy='Less spent than the '+period+'. A small change worth keeping.';
    if(/fuel|petrol|diesel/.test(key)){
     title='A lighter week on the road';
-    copy='You spent '+money(delta)+' less on fuel than in the '+period+'. If that reflects less fuel used, it may also mean fewer emissions. A lighter impact on your wallet—and potentially the air around you.';
+    copy='Less fuel spend. If usage fell too, so may your footprint.';
    }else if(/car.?rental|rent.?a.?car/.test(key)){
     title='More room in your travel budget';
-    copy='You spent '+money(delta)+' less on car rental than in the '+period+'. That is a meaningful drop in travel costs and more breathing room in your budget.';
+    copy='A lighter rental bill. More room for the next trip.';
    }else if(/cigarette|smok|tobacco/.test(key)){
     title='A healthier direction';
-    copy='You spent '+money(delta)+' less on cigarettes than in the '+period+'. If this reflects smoking less, it is a positive step for your health as well as your wallet.';
+    copy='Less spent on cigarettes. If you smoked less too, that is a meaningful step for your health.';
    }else if(/tea|coffee/.test(key)){
     title='Small sips, smaller spend';
-    copy='You spent '+money(delta)+' less on tea and coffee than in the '+period+'. Small changes can make a difference over time.';
+    copy='Fewer coffee runs? More room in your daily budget.';
    }else if(/fast.?food|burger|pizza/.test(key)){
     title='A lighter week for takeaways';
-    copy='You spent '+money(delta)+' less on '+v.category+' than in the '+period+'. A little more room in your budget this week.';
+    copy='A lighter '+v.category+' bill. Keep that momentum.';
    }
    stories.push({category:v.category,emoji:iconFor(v.category),amount:delta,title,copy,foot:'Compared with your recorded spending in the '+period+'.',isWin:true});
   }else if(v.current.amount>0&&v.current.count>=2){
    const pace=v.current.amount/30*12;
-   stories.push({category:v.category,emoji:iconFor(v.category),amount:v.current.amount,title:v.category+' adds up quietly',copy:'You recorded '+v.current.count+' '+(v.current.count===1?'expense':'expenses')+' on '+v.category+' in the last 30 days. Small purchases can add up.',foot:'At this pace, that is about '+money(pace)+' over 12 months.',isWin:false});
+   stories.push({category:v.category,emoji:iconFor(v.category),amount:v.current.amount,title:v.category+' adds up quietly',copy:v.current.count+' purchases in 30 days. Small spends can add up.',foot:'At this pace, that is about '+money(pace)+' over 12 months.',isWin:false});
   }
  });
  if(!stories.length){track.innerHTML='<div class="money-story-empty">Add a few more expenses and your first personalised money stories will appear here.</div>';dots.replaceChildren();count.textContent='Waiting for your stories';return}
  track.replaceChildren();dots.replaceChildren();
  stories.forEach((story,i)=>{
-  const card=document.createElement('article');card.className='money-story-card'+(story.isWin?' is-win':'');
+  const card=document.createElement('article');const storyKey=String(story.category||'').toLowerCase();const tone=story.isWin?'win':/cigarette|smok|tobacco/.test(storyKey)?'health':/food|burger|pizza|tea|coffee|snack/.test(storyKey)?'food':/fuel|petrol|diesel|travel|rental|transport/.test(storyKey)?'travel':/household|grocery|home/.test(storyKey)?'home':'insight';card.className='money-story-card tone-'+tone;
   const top=document.createElement('div');top.className='money-story-top';
   const emoji=document.createElement('span');emoji.className='money-story-emoji';emoji.textContent=story.emoji;
   const label=document.createElement('span');label.className='money-story-label';label.textContent=story.isWin?'Small win':story.comparison?'Smart comparison':'Money moment';
