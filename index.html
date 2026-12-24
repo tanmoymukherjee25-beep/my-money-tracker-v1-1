@@ -1426,10 +1426,11 @@ function renderMoneyStories(){
    add({key:'monthly-reflection-'+currentMonthKey,once:true,category:'Monthly story',emoji:'📖',tone:'insight',headline:(changePercent>0?'+':'')+Math.round(changePercent)+'%',title:difference>0?'Your month is asking for more breathing room':'A quieter month is taking shape',copy:'You recorded '+fmt(thisMonthSpend)+' in expenses through day '+now.getDate()+', compared with '+fmt(previousComparableSpend)+' over the same number of days last month. That is '+Math.abs(Math.round(changePercent))+'% '+direction+'.',signal:changePercent,foot:'Same number of calendar days · Recorded expenses only.',metrics:[['This month',thisMonthSpend],['Same days last month',previousComparableSpend],['Difference',difference]]});
   }
  }
- // Only surface a repeat when the underlying signal has materially changed. A new month alone is not a reason to repeat a story.
+ // Keep the original evidence-based Money Stories available after they have been explored.
+ // Exploration history prevents them being treated as new discoveries again; it must not hide the cards.
  const priorHistory=readMoneyStoryHistory();
  const freshStories=stories.filter(story=>{const prior=priorHistory[story.key];if(!prior)return true;if(story.once||prior.once)return false;const current=Number(story.signal),previous=Number(prior.signal);if(!Number.isFinite(current)||!Number.isFinite(previous))return false;const minimum=Number(story.minChange)||100,ratio=Number(story.changeRatio)||.2;return Math.abs(current-previous)>=Math.max(minimum,Math.abs(previous)*ratio)});
- stories.splice(0,stories.length,...freshStories);
+ stories.forEach(story=>{story.isExplored=!!priorHistory[story.key];story.isNew=freshStories.includes(story)});
  // Keep the overall money-health picture first; then prioritise categories where the user previously asked for help or improvement.
  stories.sort((a,b)=>{if(a.category==='Money health')return -1;if(b.category==='Money health')return 1;const rank=v=>({how:4,improve:3,noticed:2,true:1}[latestMoneyStoryReaction(v.category)]||0);return rank(b)-rank(a)});
  track.replaceChildren();dots.replaceChildren();
