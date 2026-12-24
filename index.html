@@ -871,7 +871,7 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
 .money-story-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
 .money-story-metrics>div{min-width:0;padding:6px 7px;border-radius:10px;background:rgba(255,255,255,.08)}
 .money-story-metrics small{display:block;font-size:9px;color:rgba(255,255,255,.65);white-space:nowrap}
-.money-story-metrics b{display:block;font-size:11px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.money-story-metrics b{display:block;font-size:11px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.money-story-metrics>div.is-expense b{color:#ff8b94}.money-story-metrics>div.is-positive b{color:#55dda5}.money-story-metrics>div.is-zero b{color:#ffd16b}.money-story-health .money-story-copy{-webkit-line-clamp:3}
 .money-story-graph{height:32px;display:flex;align-items:flex-end;gap:6px;margin-top:9px;padding:0 2px}
 .money-story-graph span{display:block;flex:1;min-width:5px;max-width:38px;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.62);opacity:.9}
 .money-story-card.tone-health{background:linear-gradient(135deg,#153b37,#18534a);border-color:#287c6d}
@@ -1262,20 +1262,21 @@ function renderMoneyStories(){
   else if(core>0&&t.sav>0){status='🟢';statusText='Core cash flow is positive';tone='health'}
   else if(core>0){status='🟡';statusText='Room to build savings'}
   const expenseRate=t.inc>0?(t.exp/t.inc)*100:null,savingsRate=t.inc>0?(t.sav/t.inc)*100:null;
-  let healthTitle='Your money at a glance',healthCopy='Record income to understand how much goes towards expenses and savings.';
-  if(expenseRate!==null&&expenseRate>100){
-   healthTitle='Your money needs breathing room';
-   healthCopy='Your expenses are '+Math.round(expenseRate-100)+'% above what you earned. That pressure is leaning on the financial cushion you have built. Give it room to recover.';
-  }else if(expenseRate!==null){
-   healthTitle='You are living within your income';
-   healthCopy='Your expenses use '+Math.round(expenseRate)+'% of your income. Keep protecting the breathing room you have created.';
-  }
+  let healthTitle='Your money at a glance';
+  if(expenseRate!==null&&expenseRate>100)healthTitle='Your money needs breathing room';
+  else if(expenseRate!==null)healthTitle='You are living within your income';
+  const existingBalanceUsed=Math.max(0,t.exp-t.inc);
+  const monthKey=key(now).slice(0,7);
+  const monthExpenses=allExpenses.filter(x=>x.date.slice(0,7)===monthKey);
+  const biggestExpense=monthExpenses.reduce((best,x)=>!best||Number(x.amount)>Number(best.amount)?x:best,null);
+  let healthCopy=existingBalanceUsed>0
+   ?'Expenses have exceeded recorded income by '+fmt(existingBalanceUsed)+'—your existing balance is covering the gap.'
+   :'Your recorded income has covered expenses so far. Keep building that breathing room.';
+  healthCopy+=(biggestExpense?' Biggest expense this month: '+String(biggestExpense.category||'Other')+' '+fmt(biggestExpense.amount)+'.':' No expenses recorded this month yet.');
   const healthMetrics=[];
-  if(expenseRate!==null)healthMetrics.push(['Expenses / Income',Math.round(expenseRate)+'%','text']);
-  else healthMetrics.push(['Expenses / Income','—','text']);
-  if(savingsRate!==null)healthMetrics.push(['Savings / Income',Math.round(savingsRate)+'%','text']);
-  else healthMetrics.push(['Savings / Income','—','text']);
-  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,foot:'Percentages are based on all recorded income. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
+  healthMetrics.push(['Expenses / Income',expenseRate===null?'—':Math.round(expenseRate)+'%','text','expense']);
+  healthMetrics.push(['Savings / Income',savingsRate===null?'—':Math.round(savingsRate)+'%','text',t.sav>0?'positive':t.sav===0?'zero':'expense']);
+  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,preserveCopy:true,foot:'Percentages are based on all recorded income. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
   add(el);
  }
  // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
@@ -1410,17 +1411,13 @@ function renderMoneyStories(){
   const voice=voices[(storyCycle+hashText(story.category))%voices.length];
   story.title=voice[0];
   story.copy=voice[1];
-  if(story.category==='Money health'){
-   const expense=story.metrics&&story.metrics[0]?story.metrics[0][1]:'—';
-   const savings=story.metrics&&story.metrics[1]?story.metrics[1][1]:'—';
-   story.copy=story.copy.replace('{expense}',expense).replace('{savings}',savings);
-  }
+  if(story.category==='Money health'&&story.preserveCopy){return;}
  });
  if(!stories.length){track.innerHTML='<div class="money-story-empty">Your stories will appear as your records reveal useful patterns.</div>';dots.replaceChildren();count.textContent='No stories yet';return}
  track.replaceChildren();dots.replaceChildren();
  const toneClasses=['health','pressure','food','travel','rental','lottery','trading','alert','home','shopping','warm'];
  stories.forEach((story,i)=>{
-  const card=document.createElement('article');card.className='money-story-card tone-'+(toneClasses.includes(story.tone)?story.tone:'insight');
+  const card=document.createElement('article');card.className='money-story-card tone-'+(toneClasses.includes(story.tone)?story.tone:'insight')+(story.category==='Money health'?' money-story-health':'');
   const top=document.createElement('div');top.className='money-story-top';
   const emoji=document.createElement('span');emoji.className='money-story-emoji';emoji.textContent=story.emoji||'💡';
   const label=document.createElement('span');label.className='money-story-label';label.textContent=story.win?'Small win':story.category==='Money health'?'MONEY HEALTH':story.category==='Unusual spending'?'WORTH A LOOK':story.category.toUpperCase();
@@ -1446,7 +1443,7 @@ function renderMoneyStories(){
   const title=document.createElement('div');title.className='money-story-title';title.textContent=story.title||'';
   const copy=document.createElement('p');copy.className='money-story-copy';copy.textContent=story.copy||'';
   card.append(top,amount,title,copy);
-  if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';if(story.metricsColumns)metrics.style.gridTemplateColumns='repeat('+story.metricsColumns+',minmax(0,1fr))';story.metrics.forEach(([label,value,format])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=format==='text'?String(value):fmt(value);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
+  if(story.metrics){const metrics=document.createElement('div');metrics.className='money-story-metrics';if(story.metricsColumns)metrics.style.gridTemplateColumns='repeat('+story.metricsColumns+',minmax(0,1fr))';story.metrics.forEach(([label,value,format])=>{const cell=document.createElement('div'),small=document.createElement('small'),b=document.createElement('b');if(arguments.length){};small.textContent=label;b.textContent=format==='text'?String(value):fmt(value);const tone=story.metrics[metrics.children.length]?.[3];if(tone)cell.classList.add('is-'+tone);cell.append(small,b);metrics.append(cell)});card.append(metrics)}
   if(story.graph&&story.graph.values.length){const graph=document.createElement('div');graph.className='money-story-graph';graph.setAttribute('aria-label','Actual spending trend');const max=Math.max(1,...story.graph.values.map(v=>Math.abs(v)));story.graph.values.forEach(v=>{const bar=document.createElement('span');bar.style.height=Math.max(3,Math.round(Math.abs(v)/max*14))+'px';bar.className=v<0?'is-negative':'is-positive';bar.title=fmt(v);graph.append(bar)});card.append(graph)}
   const foot=document.createElement('div');foot.className='money-story-foot';foot.textContent=story.foot||'Based on recorded data.';card.append(foot);track.append(card);
   const dot=document.createElement('span');if(i===0)dot.className='active';dots.append(dot);
