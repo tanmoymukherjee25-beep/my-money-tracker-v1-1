@@ -1163,31 +1163,36 @@ function renderMoneyStories(){
  const track=$('moneyStoriesTrack'),dots=$('moneyStoriesDots'),count=$('moneyStoriesCount');
  if(!track||!dots||!count)return;
  const entries=(db.entries||[]).filter(x=>x.type==='expense'&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))&&Number(x.amount)>0);
- const now=new Date(today()+'T12:00:00'),start=new Date(now);start.setDate(start.getDate()-29);
- const priorStart=new Date(start);priorStart.setDate(priorStart.getDate()-30);
- const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- const recent=entries.filter(x=>x.date>=dayKey(start)&&x.date<=dayKey(now));
- const previous=entries.filter(x=>x.date>=dayKey(priorStart)&&x.date<dayKey(start));
+ const now=new Date(today()+'T12:00:00'),dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const start7=new Date(now);start7.setDate(start7.getDate()-6);
+ const start14=new Date(now);start14.setDate(start14.getDate()-13);
+ const start30=new Date(now);start30.setDate(start30.getDate()-29);
+ const start60=new Date(now);start60.setDate(start60.getDate()-59);
+ const between=(x,a,b)=>x.date>=dayKey(a)&&x.date<=dayKey(b);
+ const sumByCategory=list=>{const m=new Map();list.forEach(x=>{const k=String(x.category||'Other').trim()||'Other',v=m.get(k)||{amount:0,count:0};v.amount+=Number(x.amount)||0;v.count++;m.set(k,v)});return m};
+ const last7=sumByCategory(entries.filter(x=>between(x,start7,now)));
+ const prev7=sumByCategory(entries.filter(x=>x.date>=dayKey(start14)&&x.date<dayKey(start7)));
+ const last30=sumByCategory(entries.filter(x=>between(x,start30,now)));
+ const prev30=sumByCategory(entries.filter(x=>x.date>=dayKey(start60)&&x.date<dayKey(start30)));
  const icons=[[/cigarette|smok|tobacco|সিগারেট|ধূমপান/i,'🚬'],[/tea|coffee|চা|কফি/i,'☕'],[/fast.?food|burger|pizza|ফাস্ট.?ফুড/i,'🍔'],[/snack|চিপস|নাস্তা/i,'🍟'],[/fuel|petrol|diesel|জ্বালানি/i,'⛽'],[/travel|transport|ট্রাভেল|যাতায়াত/i,'🚕'],[/medicine|health|medical|ওষুধ/i,'💊'],[/shopping|clothing|কাপড়/i,'🛍️'],[/movie|entertainment|সিনেমা/i,'🎬'],[/household|grocery|মুদিখানা/i,'🛒']];
  const iconFor=name=>(icons.find(([re])=>re.test(name))||[null,'💸'])[1];
- const sums=list=>{const m=new Map();list.forEach(x=>{const k=String(x.category||'Other').trim()||'Other';const v=m.get(k)||{amount:0,count:0};v.amount+=Number(x.amount)||0;v.count++;m.set(k,v)});return m};
- const curr=sums(recent),prev=sums(previous),stories=[];
- [...curr.entries()].sort((a,b)=>b[1].amount-a[1].amount).forEach(([category,v])=>{
-  if(v.count<2||stories.length>=5)return;
-  const old=prev.get(category),isWin=!!old&&old.amount>0&&v.amount<old.amount*.95;
-  const amount=isWin?old.amount-v.amount:v.amount;
-  const title=isWin?'You’re doing great!':category+' adds up quietly';
-  const copy=isWin
-   ?'You spent '+money(amount)+' less on '+category+' than in the previous 30 days. Keep the progress going!'
-   :'You recorded '+v.count+' '+(v.count===1?'expense':'expenses')+' on '+category+' in the last 30 days. Small purchases can add up.';
-  const pace=v.amount/30*365;
-  const foot=isWin?'Compared with the previous 30 days.':'At this pace, that is about '+money(pace)+' a year.';
-  stories.push({category,emoji:iconFor(category),amount:v.amount,title,copy,foot,isWin});
+ const categories=new Set([...last30.keys(),...prev30.keys()]);
+ const stories=[];
+ [...categories].map(category=>({category,current:last30.get(category)||{amount:0,count:0},previous:prev30.get(category)||{amount:0,count:0},week:last7.get(category)||{amount:0,count:0},weekBefore:prev7.get(category)||{amount:0,count:0}}))
+ .sort((a,b)=>b.current.amount-a.current.amount||b.previous.amount-a.previous.amount)
+ .forEach(v=>{
+  if(v.current.count+v.previous.count<2||stories.length>=5)return;
+  let isWin=false,delta=0,period='';
+  if(v.weekBefore.amount>0&&v.weekBefore.amount-v.week.amount>=50&&v.week.amount<v.weekBefore.amount*.95){isWin=true;delta=v.weekBefore.amount-v.week.amount;period='previous 7 days'}
+  else if(v.previous.amount>0&&v.previous.amount-v.current.amount>=50&&v.current.amount<v.previous.amount*.95){isWin=true;delta=v.previous.amount-v.current.amount;period='previous 30 days'}
+  if(isWin){
+   stories.push({category:v.category,emoji:iconFor(v.category),amount:delta,title:'You’re doing great!',copy:'You spent '+money(delta)+' less on '+v.category+' than in the '+period+'. Keep the progress going!',foot:'A positive change in recorded spending.',isWin:true});
+  }else if(v.current.amount>0&&v.current.count>=2){
+   const pace=v.current.amount/30*12;
+   stories.push({category:v.category,emoji:iconFor(v.category),amount:v.current.amount,title:v.category+' adds up quietly',copy:'You recorded '+v.current.count+' '+(v.current.count===1?'expense':'expenses')+' on '+v.category+' in the last 30 days. Small purchases can add up.',foot:'At this pace, that is about '+money(pace)+' over 12 months.',isWin:false});
+  }
  });
- if(!stories.length){
-  track.innerHTML='<div class="money-story-empty">Add a few more expenses and your first personalised money stories will appear here.</div>';
-  dots.replaceChildren();count.textContent='Waiting for your stories';return;
- }
+ if(!stories.length){track.innerHTML='<div class="money-story-empty">Add a few more expenses and your first personalised money stories will appear here.</div>';dots.replaceChildren();count.textContent='Waiting for your stories';return}
  track.replaceChildren();dots.replaceChildren();
  stories.forEach((story,i)=>{
   const card=document.createElement('article');card.className='money-story-card'+(story.isWin?' is-win':'');
