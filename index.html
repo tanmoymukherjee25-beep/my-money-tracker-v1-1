@@ -2113,7 +2113,7 @@ const MONEY_UNMASKED_HISTORY_KEY='mmt12_money_unmasked_history_v1';
 function readMoneyUnmaskedStore(key){try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch(e){return {}}}
 function renderMoneyUnmasked(t){
  const host=$('moneyUnmaskedTrack'),count=$('moneyUnmaskedCount');if(!host||!count)return;
- const validDate=x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x||''));
+ const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''));
  const fmt=n=>money(Number(n)||0),sum=rows=>rows.reduce((a,x)=>a+(Number(x.amount)||0),0);
  const now=today(),month=now.slice(0,7),records=(db.entries||[]).filter(x=>validDate(x.date)&&Number(x.amount)>0);
  const monthly=new Map();
