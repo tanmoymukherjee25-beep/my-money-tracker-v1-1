@@ -999,6 +999,14 @@ header.app-header{max-width:760px;padding:12px 16px 9px;gap:10px;align-items:cen
   margin-top:0;
   padding-top:10px;
 }
+
+/* Trading story graph: neutral bars for the last five closed-trade net results */
+.money-story-card.tone-trading .money-story-graph span.is-negative,
+.money-story-card.tone-trading .money-story-graph span.is-positive{
+  background:rgba(255,255,255,.9);
+  border-radius:5px 5px 2px 2px;
+  align-self:flex-end;
+}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script><script>
 /* English / Bengali language support. Preference is stored separately from financial data. */
 const MMT_LANGUAGE_KEY='mmt12_language';
@@ -1452,9 +1460,9 @@ function renderMoneyStories(){
  const datedTrades=closedTrades.filter(x=>validDate(tradeDate(x))&&tradeDate(x)>=key(start30)&&tradeDate(x)<=key(now));
  if(datedTrades.length){
   const gross=sum(datedTrades.map(x=>({amount:x.gross}))),charges=sum(datedTrades.map(x=>({amount:x.charges}))),net=gross-charges;
-  const monthly=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');monthly.push(closedTrades.filter(x=>tradeDate(x).slice(0,7)===k).reduce((a,x)=>a+(Number(x.gross)||0)-(Number(x.charges)||0),0))}
+  const lastFiveTradeResults=[...datedTrades].sort((a,b)=>tradeDate(a).localeCompare(tradeDate(b))).slice(-5).map(x=>(Number(x.gross)||0)-(Number(x.charges)||0));
   const profitableTrades=datedTrades.filter(x=>(Number(x.gross)||0)-(Number(x.charges)||0)>0).length,lossMakingTrades=datedTrades.filter(x=>(Number(x.gross)||0)-(Number(x.charges)||0)<0).length;
-  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(monthly),compareBars:[['Gross P&L',gross],['Charges',charges]],metrics:[['Closed trades',datedTrades.length,'text'],['Profitable',profitableTrades,'text'],['Loss-making',lossMakingTrades,'text']]});
+  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(lastFiveTradeResults),compareBars:[['Gross P&L',gross],['Charges',charges]],metrics:[['Closed trades',datedTrades.length,'text'],['Profitable',profitableTrades,'text'],['Loss-making',lossMakingTrades,'text']]});
  }
  // 8. Unusual individual transactions, compared with the user's own category history.
  const older=allExpenses.filter(x=>x.date>=key(start90)&&x.date<key(start30));
