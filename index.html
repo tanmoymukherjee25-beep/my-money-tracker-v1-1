@@ -1443,7 +1443,8 @@ function renderMoneyStories(){
  if(lottery.length){
   const spend=sum(lottery.map(x=>({amount:x.amount}))),prizes=sum(lottery.map(x=>({amount:x.result==='Won'?x.prize:0}))),net=prizes-spend;
   const weekly=[0,0,0,0];lottery.forEach(x=>{const age=Math.floor((now-new Date(x.date+'T12:00:00'))/86400000),idx=Math.max(0,Math.min(3,3-Math.floor(age/7)));weekly[idx]+=Number(x.amount)||0});
-  add({category:'Lottery',emoji:'🎟️',tone:'lottery',headline:fmt(net),title:net>=0?'Prizes exceeded ticket spend':'Hope has a price tag',copy:'Tickets '+fmt(spend)+' · Prizes '+fmt(prizes)+'. Net result: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Past results do not predict future draws.',graph:chart(weekly),compareBars:[['Ticket spent',spend],['Winning amount',prizes]],metrics:[['Tickets',spend],['Prizes',prizes],['Net',net]]});
+  const wonTickets=lottery.filter(x=>x.result==='Won').length,lostTickets=lottery.filter(x=>x.result==='Loss').length;
+  add({category:'Lottery',emoji:'🎟️',tone:'lottery',headline:fmt(net),title:net>=0?'Prizes exceeded ticket spend':'Hope has a price tag',copy:'Tickets '+fmt(spend)+' · Prizes '+fmt(prizes)+'. Net result: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Past results do not predict future draws.',graph:chart(weekly),compareBars:[['Ticket spent',spend],['Winning amount',prizes]],metrics:[['Tickets purchased',lottery.length,'text'],['Winning tickets',wonTickets,'text'],['Lost tickets',lostTickets,'text']]});
  }
  // 7. Trading: closed positions only; gross P/L, charges and net are shown separately.
  const closedTrades=(db.trades||[]).filter(x=>x.closed);
@@ -1452,7 +1453,8 @@ function renderMoneyStories(){
  if(datedTrades.length){
   const gross=sum(datedTrades.map(x=>({amount:x.gross}))),charges=sum(datedTrades.map(x=>({amount:x.charges}))),net=gross-charges;
   const monthly=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');monthly.push(closedTrades.filter(x=>tradeDate(x).slice(0,7)===k).reduce((a,x)=>a+(Number(x.gross)||0)-(Number(x.charges)||0),0))}
-  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(monthly),compareBars:[['Gross P&L',gross],['Charges',charges]],metrics:[['Gross P&L',gross],['Charges',charges],['Net P&L',net]]});
+  const profitableTrades=datedTrades.filter(x=>(Number(x.gross)||0)-(Number(x.charges)||0)>0).length,lossMakingTrades=datedTrades.filter(x=>(Number(x.gross)||0)-(Number(x.charges)||0)<0).length;
+  add({category:'Trading',emoji:'📈',tone:'trading',headline:(net>=0?'+':'')+fmt(net),title:net>=0?'Keep process ahead of profit':'Protect capital before the next trade',copy:'Gross P&L '+(gross>=0?'+':'')+fmt(gross)+' · Charges '+fmt(charges)+'. Net after charges: '+(net>=0?'+':'')+fmt(net)+'.',signal:net,minChange:250,changeRatio:.25,foot:'Last 30 days · Closed trades only. Open positions are excluded.',graph:chart(monthly),compareBars:[['Gross P&L',gross],['Charges',charges]],metrics:[['Closed trades',datedTrades.length,'text'],['Profitable',profitableTrades,'text'],['Loss-making',lossMakingTrades,'text']]});
  }
  // 8. Unusual individual transactions, compared with the user's own category history.
  const older=allExpenses.filter(x=>x.date>=key(start90)&&x.date<key(start30));
