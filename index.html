@@ -1396,14 +1396,18 @@ function renderMoneyStories(){
    {label:'previous 7 days',current:weekAmount,baseline:oldWeek,currentCount:week.length,baselineCount:priorWeek.length},
    {label:'same 7-day period last month',current:weekAmount,baseline:monthAgoAmount,currentCount:week.length,baselineCount:monthAgoWeek.length},
    {label:'previous 30 days',current:amount,baseline:old,currentCount:cur.length,baselineCount:prev.length}
-  ].filter(x=>x.currentCount>=2&&x.baselineCount>=2&&x.baseline>=100&&Math.abs(x.current-x.baseline)>=Math.max(150,x.baseline*.2));
-  if(!candidates.length)return;
-  candidates.sort((a,b)=>Math.abs(b.current-b.baseline)/Math.max(1,b.baseline)-Math.abs(a.current-a.baseline)/Math.max(1,a.baseline));
-  const best=candidates[0],delta=best.current-best.baseline,isWin=delta<0,percent=Math.round(Math.abs(delta)/best.baseline*100);
-  const headline=fmt(Math.abs(delta))+(isWin?' less':' more');
-  const title=isWin?'A little progress, with real impact':(upCopy||'A spending pattern worth noticing');
-  const copy=isWin?(downCopy||'Your recorded spending is lower. Keep the change that feels sustainable.'):(name+' spending is '+percent+'% higher than the comparison period. Check whether the difference reflects a one-off need or a habit.');
-  add({category:name,emoji,tone,headline,title,copy,signal:best.current,minChange:150,changeRatio:.2,foot:'Compared with '+best.label+' · Current '+fmt(best.current)+' · Previous '+fmt(best.baseline),metrics:[['Current',best.current],['Previous',best.baseline],['Change',(isWin?'−':'+')+percent+'%','text',isWin?'positive':'expense']],graph:chart(weeklyCategory(re)),win:isWin});
+  ].filter(x=>x.baselineCount>=2&&x.baseline>=100&&(x.currentCount>=2||x.current===0)&&Math.abs(x.current-x.baseline)>=Math.max(150,x.baseline*.2));
+  if(candidates.length){
+   candidates.sort((a,b)=>Math.abs(b.current-b.baseline)/Math.max(1,b.baseline)-Math.abs(a.current-a.baseline)/Math.max(1,a.baseline));
+   const best=candidates[0],delta=best.current-best.baseline,isWin=delta<0,percent=Math.round(Math.abs(delta)/best.baseline*100);
+   const headline=fmt(Math.abs(delta))+(isWin?' less':' more');
+   const title=isWin?'A little progress, with real impact':(upCopy||'A spending pattern worth noticing');
+   const copy=isWin?(downCopy||'Your recorded spending is lower. Keep the change that feels sustainable.'):(name+' spending is '+percent+'% higher than the comparison period. Check whether the difference reflects a one-off need or a habit.');
+   add({category:name,emoji,tone,headline,title,copy,signal:best.current,minChange:150,changeRatio:.2,foot:'Compared with '+best.label+' · Current '+fmt(best.current)+' · Previous '+fmt(best.baseline),metrics:[['Current',best.current],['Previous',best.baseline],['Change',(isWin?'−':'+')+percent+'%','text',isWin?'positive':'expense']],graph:chart(weeklyCategory(re)),win:isWin});
+  }else if(cur.length||prev.length||week.length||priorWeek.length||monthAgoWeek.length){
+   const hasCurrent=cur.length>0,amountNow=sum(cur),amountBefore=sum(prev);
+   add({category:name,emoji,tone,headline:fmt(amountNow),title:name+' spending, without the guesswork',copy:hasCurrent?'There is activity here, but not enough comparable history to call it a rise or a reduction. This is the recorded amount—not a judgement.': 'No '+name.toLowerCase()+' spending was recorded in the last 30 days. Earlier recorded spending was '+fmt(amountBefore)+'.',signal:amountNow,minChange:150,changeRatio:.2,foot:'Last 30 days · '+cur.length+' recorded entries · Comparison not strong enough for a trend.',metrics:[['Last 30 days',amountNow],['Entries',cur.length,'text'],['Previous 30 days',amountBefore]],graph:chart(weeklyCategory(re))});
+  }
  };
  // 1. Money health follows the top period selector: current month by default, or all recorded time when selected.
  const selectedHealthPeriod=$('homeHealthPeriod')?.value||key(now).slice(0,7);
@@ -1439,7 +1443,7 @@ function renderMoneyStories(){
  // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
  const cigaretteRe=/cigarette|smok|tobacco|সিগারেট|ধূমপান/i;
  const cigaretteRecords=categoryRecords(current30,cigaretteRe),cigaretteAmount=sum(cigaretteRecords);
- if(cigaretteRecords.length>=2&&cigaretteAmount>=250){
+ if(cigaretteRecords.length>0){
   const monthlyCigarette=cigaretteAmount,annualCigarette=monthlyCigarette*12,tenYearCigarette=annualCigarette*10;
   const recentCigarettes=categoryRecords(current7,cigaretteRe),priorCigarettes=categoryRecords(previous7,cigaretteRe);
   const recentSpend=sum(recentCigarettes),priorSpend=sum(priorCigarettes);
