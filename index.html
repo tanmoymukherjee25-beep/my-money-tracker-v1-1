@@ -1400,30 +1400,35 @@ function renderMoneyStories(){
   else{headline=fmt(amount);title=upCopy||'A small habit worth noticing';copy=cur.length+' recorded purchases in the last 30 days. Small spends can add up.'}
   add({category:name,emoji,tone,headline,title,copy,signal:amount,minChange:250,changeRatio:.25,foot:isWin?'Compared with the '+period+'.':'Last 30 days · Recorded expenses',graph:chart(weeklyCategory(re)),win:isWin});
  };
- // 1. Overall position: same all-time basis as the four headline figures; Lottery and Trading remain separate from core cash flow.
- const t=totals(),core=t.inc-t.exp-t.sav;
- if(t.inc>0||t.exp>0||t.sav>0||t.l!==0||t.tr!==0){
+ // 1. Money health follows the top period selector: current month by default, or all recorded time when selected.
+ const selectedHealthPeriod=$('homeHealthPeriod')?.value||key(now).slice(0,7);
+ const healthPeriodEntries=(db.entries||[]).filter(x=>validDate(x.date)&&(selectedHealthPeriod==='all'||x.date.slice(0,7)===selectedHealthPeriod));
+ const healthIncome=sum(healthPeriodEntries.filter(x=>x.type==='income'));
+ const healthExpenses=sum(healthPeriodEntries.filter(x=>x.type==='expense'));
+ const healthSavings=sum(healthPeriodEntries.filter(x=>x.type==='saving'));
+ const core=healthIncome-healthExpenses-healthSavings;
+ if(healthIncome>0||healthExpenses>0||healthSavings>0){
   let status='🟡',statusText='Keep an eye on cash flow',tone='health';
-  if(t.inc+t.exp+t.sav===0){status='⚪';statusText='More records needed'}
+  if(healthIncome+healthExpenses+healthSavings===0){status='⚪';statusText='More records needed'}
   else if(core<0){status='🔴';statusText='Spending is ahead of income';tone='pressure'}
-  else if(core>0&&t.sav>0){status='🟢';statusText='Core cash flow is positive';tone='health'}
+  else if(core>0&&healthSavings>0){status='🟢';statusText='Core cash flow is positive';tone='health'}
   else if(core>0){status='🟡';statusText='Room to build savings'}
-  const expenseRate=t.inc>0?(t.exp/t.inc)*100:null,savingsRate=t.inc>0?(t.sav/t.inc)*100:null;
+  const expenseRate=healthIncome>0?(healthExpenses/healthIncome)*100:null,savingsRate=healthIncome>0?(healthSavings/healthIncome)*100:null;
   let healthTitle='Your money at a glance';
   if(expenseRate!==null&&expenseRate>100)healthTitle='Your money needs breathing room';
   else if(expenseRate!==null)healthTitle='You are living within your income';
-  const existingBalanceUsed=Math.max(0,t.exp-t.inc);
-  const monthKey=key(now).slice(0,7);
-  const monthExpenses=allExpenses.filter(x=>x.date.slice(0,7)===monthKey);
-  const biggestExpense=monthExpenses.reduce((best,x)=>!best||Number(x.amount)>Number(best.amount)?x:best,null);
+  const existingBalanceUsed=Math.max(0,healthExpenses-healthIncome);
+  const periodExpenses=healthPeriodEntries.filter(x=>x.type==='expense');
+  const biggestExpense=periodExpenses.reduce((best,x)=>!best||Number(x.amount)>Number(best.amount)?x:best,null);
+  const periodLabel=selectedHealthPeriod==='all'?'across all recorded time':'in '+new Date(Number(selectedHealthPeriod.slice(0,4)),Number(selectedHealthPeriod.slice(5,7))-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   let healthCopy=existingBalanceUsed>0
-   ?'Expenses have exceeded recorded income by '+fmt(existingBalanceUsed)+'—your existing balance is covering the gap.'
-   :'Your recorded income has covered expenses so far. Keep building that breathing room.';
-  healthCopy+=(biggestExpense?' Biggest expense this month: '+String(biggestExpense.category||'Other')+' '+fmt(biggestExpense.amount)+'.':' No expenses recorded this month yet.');
+   ?'For this period, expenses exceeded recorded income by '+fmt(existingBalanceUsed)+'. The difference was covered by your existing balance.'
+   :'For this period, recorded income covered expenses. Keep building that breathing room.';
+  healthCopy+=(biggestExpense?' Biggest expense '+periodLabel+': '+String(biggestExpense.category||'Other')+' '+fmt(biggestExpense.amount)+'.':' No expenses recorded '+periodLabel+'.');
   const healthMetrics=[];
-  healthMetrics.push(['Expenses / Income',expenseRate===null?'—':Math.round(expenseRate)+'%','text','expense']);
-  healthMetrics.push(['Savings / Income',savingsRate===null?'—':Math.round(savingsRate)+'%','text',t.sav>0?'positive':t.sav===0?'zero':'expense']);
-  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,preserveCopy:true,signal:expenseRate===null?core:expenseRate,minChange:5,foot:'Percentages are based on all recorded income. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
+  healthMetrics.push(['Expenses / Income',expenseRate===null?'—':expenseRate.toFixed(1)+'%','text','expense']);
+  healthMetrics.push(['Savings / Income',savingsRate===null?'—':savingsRate.toFixed(1)+'%','text',healthSavings>0?'positive':healthSavings===0?'zero':'expense']);
+  const el={category:'Money health',emoji:status,tone,headline:statusText,title:healthTitle,copy:healthCopy,preserveCopy:true,signal:expenseRate===null?core:expenseRate,minChange:5,foot:'Period: '+(selectedHealthPeriod==='all'?'All Time':periodLabel.slice(3))+'. Based on recorded income, expenses and savings. Lottery and Trading are excluded.',metrics:healthMetrics,metricsColumns:2};
   add(el);
  }
  // 2. Cigarettes and other requested spending stories, each with its own real category-only weekly chart.
